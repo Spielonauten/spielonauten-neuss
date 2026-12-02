@@ -9,9 +9,9 @@ const texte = seitentexte.veranstaltungen;
 const reihenfolge = [
   'offener-brettspieleabend',
   'rheingespielt',
-  'ikea',
-  'vorhang-auf',
   'xxl-spieletag',
+  'vorhang-auf',
+  'ikea',
   'thalia',
 ];
 const eintraege = reihenfolge.map((id) => veranstaltungen.find((v) => v.id === id)).filter(Boolean);
