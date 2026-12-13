@@ -37,35 +37,23 @@ const heroBild = typeof t.heroBild === 'string' && t.heroBild.startsWith('/bilde
           </div>
       </div>
     </section>
-
-    <section class="preis-band preis-band--blue" id="auszeichnungen">
-      <div class="shell">
-        <h2>{t.auszeichnungenTitel}</h2>
-        <div class="preis-two-grid">
-          <article class="preis-rule-card preis-gold">
-            {t.medaillenAktiv && aktuellesErgebnis && medaillenPfad(aktuellesErgebnis.medaillen?.gold) ? (
-              <img class="preis-rule-medal" src={medaillenPfad(aktuellesErgebnis.medaillen.gold)} alt={`Goldmedaille ${aktuellesErgebnis.jahr}`} width="140" height="140" loading="lazy" />
-            ) : (
-              <div class="preis-medal-placeholder" role="img" aria-label="Platzhalter für die Goldmedaille"><span>Goldmedaille</span><small>Bild folgt</small></div>
-            )}
-            <h3>{t.goldTitel}</h3>
-            <p class="preis-threshold">11+ Bewertungen</p>
-            <p>{t.goldErklaerung}</p>
-          </article>
-          <article class="preis-rule-card preis-silber">
-            {t.medaillenAktiv && aktuellesErgebnis && medaillenPfad(aktuellesErgebnis.medaillen?.silber) ? (
-              <img class="preis-rule-medal" src={medaillenPfad(aktuellesErgebnis.medaillen.silber)} alt={`Silbermedaille ${aktuellesErgebnis.jahr}`} width="140" height="140" loading="lazy" />
-            ) : (
-              <div class="preis-medal-placeholder" role="img" aria-label="Platzhalter für die Silbermedaille"><span>Silbermedaille</span><small>Bild folgt</small></div>
-            )}
-            <h3>{t.silberTitel}</h3>
-            <p class="preis-threshold">6+ Bewertungen</p>
-            <p>{t.silberErklaerung}</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
+<section class="preis-band preis-band--white" id="auszeichnungen">
+  <div class="shell">
+    <h2>{t.auszeichnungenTitel}</h2>
+    <div class="preis-two-grid">
+      <article class="preis-rule-card preis-gold">
+        <h3>{t.goldTitel}</h3>
+        <p class="preis-threshold">11+ Bewertungen</p>
+        <p>{t.goldErklaerung}</p>
+      </article>
+      <article class="preis-rule-card preis-silber">
+        <h3>{t.silberTitel}</h3>
+        <p class="preis-threshold">6+ Bewertungen</p>
+        <p>{t.silberErklaerung}</p>
+      </article>
+    </div>
+  </div>
+</section>
     {ergebnisJahre.length > 0 && (
       <div data-preis-years>
         {ergebnisJahre.map((jahr, yearIndex) => (
