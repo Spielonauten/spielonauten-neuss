@@ -1,5 +1,5 @@
 ---
-/** Jahresmedaillen ausschließlich bei den Preisträgern, niemals bei den Regeln. */
+/** Jahresmedaillen ausschließlich bei den Preisträgern. */
 import { dezimal } from '../../lib/publikumspreis.js';
 interface Spiel {
   id: string; titel: string; mittelwert: number; anzahlBewertungen: number;
@@ -13,8 +13,9 @@ interface Props {
   silberGewinner: Spiel[];
   medaillen: { gold: string | null; silber: string | null };
   texte: { gewinnerTitel: string; goldTitel: string; silberTitel: string };
+  ankerId?: string;
 }
-const { jahr, goldGewinner, silberGewinner, medaillen, texte } = Astro.props;
+const { jahr, goldGewinner, silberGewinner, medaillen, texte, ankerId = 'preistraeger' } = Astro.props;
 const titel = texte.gewinnerTitel.replaceAll('{jahr}', String(jahr));
 const kategorien = [
   { id: 'gold', name: texte.goldTitel, medaille: medaillen.gold, spiele: goldGewinner },
@@ -26,7 +27,7 @@ const detailZeile = (s: Spiel) => [
   s.alterMin ? `Ab ${s.alterMin} Jahren` : ''
 ].filter(Boolean).join(' · ');
 ---
-<div class="pp-v2-shell pp-v2-winners" id="preistraeger">
+<div class="pp-v2-shell pp-v2-winners" id={ankerId}>
   <h2>{titel}</h2>
   <div class="pp-v2-grid-2">
     {kategorien.map(k => (
