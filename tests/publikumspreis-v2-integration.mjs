@@ -11,8 +11,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const pages = join(root, 'src/pages');
-const slugSingle = '__pp-v2-verify-single';
-const slugArchive = '__pp-v2-verify-archive';
+const slugSingle = 'pp-v2-verify-single';
+const slugArchive = 'pp-v2-verify-archive';
 const generated = [slugSingle, slugArchive].map(slug => join(pages, `${slug}.astro`));
 const textFor = (archive) => `---
 import Layout from '../layouts/Layout.astro';
