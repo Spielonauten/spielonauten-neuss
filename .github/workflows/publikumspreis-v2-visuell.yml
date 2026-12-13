@@ -1,0 +1,46 @@
+name: Publikumspreis V2 - visuelle Abnahme (isoliert)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Node.js 24 einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Projekt-Abhaengigkeiten installieren
+        run: npm install --no-audit --no-fund
+
+      - name: Playwright nur auf dem Testrechner installieren
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+
+      - name: V2-Fachtests
+        run: node --test tests/publikumspreis-v2.test.mjs
+
+      - name: Isolierte V2-Testseiten ausschliesslich im Runner bauen
+        run: node tests/publikumspreis-v2-integration.mjs
+
+      - name: Browserpruefung und Screenshots erzeugen
+        run: node tests/publikumspreis-v2-visual.mjs
+
+      - name: Pruefbilder als Actions-Artefakt bereitstellen - kein Deployment
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: publikumspreis-v2-ap06-screenshots
+          path: ap06-pruefbilder/
+          if-no-files-found: warn
+          retention-days: 7
