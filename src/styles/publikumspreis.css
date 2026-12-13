@@ -202,3 +202,32 @@
   .preis-winner { grid-template-columns:1fr; }
   .preis-winner-cover { width:min(190px,100%); }
 }
+
+/* Publikumspreis: zwei Buttons in der Einleitung */
+.preis-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.1rem;
+}
+
+.preis-hero-actions .preis-hero-link,
+.preis-hero-actions .preis-button {
+  margin-top: 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Medaillen innerhalb der Auszeichnungskarten tiefer */
+.preis-rule-card .preis-rule-medal {
+  margin-top: 25px;
+}
+
+@media (max-width: 580px) {
+  .preis-hero-actions {
+    align-items: flex-start;
+  }
+}
