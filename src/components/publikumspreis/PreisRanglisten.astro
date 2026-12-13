@@ -7,8 +7,9 @@ interface Props {
   silber: Spiel[];
   texte: { ranglistenTitel: string; goldRanglisteTitel: string; silberRanglisteTitel: string };
   methodik: { mindestbewertungenGold: number; mindestbewertungenSilber: number };
+  ankerId?: string;
 }
-const { jahr, gold, silber, texte, methodik } = Astro.props;
+const { jahr, gold, silber, texte, methodik, ankerId = 'top10' } = Astro.props;
 const titel = texte.ranglistenTitel.replaceAll('{jahr}', String(jahr));
 const kategorien = [
   { id: 'gold', titel: texte.goldRanglisteTitel, daten: gold,
@@ -17,7 +18,7 @@ const kategorien = [
     hinweis: `Spiele mit mindestens ${methodik.mindestbewertungenSilber} Bewertungen, ohne Gold-Preisträger` }
 ];
 ---
-<div class="pp-v2-shell pp-v2-rankings" id="top10">
+<div class="pp-v2-shell pp-v2-rankings" id={ankerId}>
   <h2>{titel}</h2>
   <div class="pp-v2-grid-2">
     {kategorien.map(k => (
