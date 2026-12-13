@@ -1,0 +1,91 @@
+---
+/**
+ * AP 05 – isolierter V2-Seitenbaustein, KEINE Route.
+ * Diese Datei wird NICHT unter src/pages/ abgelegt und NICHT importiert.
+ * Erst ein späterer, ausdrücklich freigegebener Seitentausch aktiviert V2.
+ *
+ * Erwartet ausschließlich das validierte Ergebnis von bereitePublikumspreisVor().
+ * Ein Seiten-Layout (Header/Footer) wird erst bei Aktivierung ergänzt.
+ */
+import '../../styles/publikumspreis-v2.css';
+import PreisHero from './PreisHero.astro';
+import PreisAuszeichnungen from './PreisAuszeichnungen.astro';
+import PreisStatistik from './PreisStatistik.astro';
+import PreisGewinner from './PreisGewinner.astro';
+import PreisRanglisten from './PreisRanglisten.astro';
+import PreisFAQ from './PreisFAQ.astro';
+import PreisArchiv from './PreisArchiv.astro';
+import PreisAbschluss from './PreisAbschluss.astro';
+
+interface Props {
+  modell: {
+    texte: Record<string, any>;
+    abstimmung: { jahr: number; link: string; buttonText: string };
+    jahre: any[];
+    aktuellesErgebnis: any | null;
+    archivAktiv: boolean;
+  };
+}
+const { modell } = Astro.props;
+const t = modell.texte;
+const jahre = modell.jahre;
+const erstesJahr = modell.aktuellesErgebnis;
+// Bei mehreren Ergebnisjahren: immer nur eine Jahresgruppe sichtbar.
+// Jedes sichtbare Jahr hat genau dieselbe blau-weiß-blaue Abfolge.
+// Die übrigen IDs sind jahresspezifisch; #preistraeger / #top10 gelten nur für das aktuelle Jahr.
+---
+<div class="pp-v2-page">
+  <section class="pp-v2-band pp-v2-band--blue" aria-label="Einleitung zum Publikumspreis">
+    <PreisHero titel={t.titel} einleitung={t.einleitung} heroBild={t.heroBild}
+      heroBildAlt={t.heroBildAlt} umfrageLink={modell.abstimmung.link}
+      buttonText={modell.abstimmung.buttonText} hatErgebnisse={jahre.length > 0} />
+  </section>
+
+  {erstesJahr && (
+    <section class="pp-v2-band pp-v2-band--white" aria-label="Die Auszeichnungen">
+      <PreisAuszeichnungen auszeichnungenTitel={t.auszeichnungenTitel}
+        goldTitel={t.goldTitel} goldErklaerung={t.goldErklaerung}
+        silberTitel={t.silberTitel} silberErklaerung={t.silberErklaerung}
+        mindestbewertungenGold={erstesJahr.methodik.mindestbewertungenGold}
+        mindestbewertungenSilber={erstesJahr.methodik.mindestbewertungenSilber} />
+    </section>
+  )}
+
+  {jahre.length > 0 && (
+    <div data-preis-years>
+      {jahre.map((jahr, index) => (
+        <div data-preis-year={jahr.jahr} hidden={index !== 0}>
+          <section class="pp-v2-band pp-v2-band--blue" aria-label={`Statistik ${jahr.jahr}`}>
+            <PreisStatistik jahr={jahr.jahr} statistik={jahr.statistik} texte={t} />
+          </section>
+          <section class="pp-v2-band pp-v2-band--white" aria-label={`Preisträger ${jahr.jahr}`}>
+            <PreisGewinner jahr={jahr.jahr} goldGewinner={jahr.goldGewinner}
+              silberGewinner={jahr.silberGewinner} medaillen={jahr.medaillenBilder}
+              texte={t} ankerId={index === 0 ? 'preistraeger' : `preistraeger-${jahr.jahr}`} />
+          </section>
+          <section class="pp-v2-band pp-v2-band--blue" aria-label={`Top 10 ${jahr.jahr}`}>
+            <PreisRanglisten jahr={jahr.jahr} gold={jahr.gold} silber={jahr.silber}
+              methodik={jahr.methodik} texte={t}
+              ankerId={index === 0 ? 'top10' : `top10-${jahr.jahr}`} />
+          </section>
+        </div>
+      ))}
+    </div>
+  )}
+
+  <section class="pp-v2-band pp-v2-band--white" aria-label="Methodik">
+    <PreisFAQ faqTitel={t.faqTitel} faq={t.faq} />
+  </section>
+
+  {modell.archivAktiv && (
+    <section class="pp-v2-band pp-v2-band--blue" aria-label="Jahresarchiv">
+      <PreisArchiv ergebnisJahre={jahre} archivTitel={t.archivTitel} archivAuswahl={t.archivAuswahl} />
+    </section>
+  )}
+
+  <section class={`pp-v2-band ${modell.archivAktiv ? 'pp-v2-band--white' : 'pp-v2-band--blue'}`} aria-label="Aktuelle Abstimmung">
+    <PreisAbschluss abschlussTitel={t.abschlussTitel} abschlussText={t.abschlussText}
+      umfrageLink={modell.abstimmung.link} buttonText={modell.abstimmung.buttonText}
+      aktuellesBewertungsjahr={modell.abstimmung.jahr} />
+  </section>
+</div>
