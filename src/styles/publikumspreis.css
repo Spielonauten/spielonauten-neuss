@@ -87,3 +87,66 @@
 .preis-podium-step[data-rank="2"] { min-height:60px }
 .preis-podium-step[data-rank="3"] { min-height:40px }
 @media (max-width:480px) { .preis-podium-step[data-rank="1"] { min-height:61px } .preis-podium-step[data-rank="2"] { min-height:47px } .preis-podium-step[data-rank="3"] { min-height:33px } }
+
+/* Update 8.7 – redaktionelle Korrekturen anhand der freigegebenen Bildanmerkungen */
+.preis-hero-grid { align-items:center; }
+.preis-hero-grid > img { max-width:370px; justify-self:center; }
+.preis-hero-grid .preis-hero-title { font-family:Georgia,serif; font-size:clamp(1.75rem,2.9vw,2.55rem); line-height:1.15; letter-spacing:0; text-transform:none; color:var(--preis-ink); margin:0 0 1.1rem; }
+.preis-hero-link { display:inline-flex; gap:.7rem; align-items:center; padding:.7rem 1.15rem; background:#fff; border:1px solid #b9d1de; color:#184c66; font-weight:700; border-radius:999px; text-decoration:none; margin-top:.7rem; min-height:44px; }
+.preis-hero-link:hover,.preis-hero-link:focus-visible { background:#ecf8ff; text-decoration:underline; }
+.preis-vote-grid { display:grid; grid-template-columns:minmax(160px,24%) minmax(0,1fr); align-items:center; gap:clamp(1.5rem,4vw,3rem); }
+.preis-editorial-image { aspect-ratio:4/3; min-height:165px; border:2px dashed #9db5c2; background:#f3f8fb; border-radius:9px; color:#556973; display:grid; place-items:center; text-align:center; font-size:.93rem; padding:1rem; }
+.preis-rule-card { display:flow-root; }
+.preis-rule-medal { float:right; width:clamp(90px,12vw,136px); height:auto; aspect-ratio:1/1; object-fit:contain; margin:0 0 1rem 1rem; }
+.preis-rule-card h3 { margin-top:.35rem; }
+.preis-rule-card .preis-threshold { clear:left; }
+.preis-winner-card { padding:clamp(1.2rem,2.5vw,2rem); }
+.preis-winner { grid-template-columns:minmax(110px,29%) minmax(0,1fr); gap:1.15rem; }
+.preis-winner-copy h4 { font-size:clamp(1.2rem,2vw,1.55rem); }
+.preis-winner .preis-congrats { grid-column:1/-1; margin:.2rem 0 0; border-top:1px solid var(--border); padding-top:1rem; font-size:clamp(.88rem,1.1vw,1rem); line-height:1.4; }
+.preis-ranking-table { font-size:.95rem; }
+.preis-ranking-table th,.preis-ranking-table td { padding:.68rem .55rem; }
+.preis-ranking-table tbody th { font-weight:600; }
+.preis-podium-card { padding:.7rem; gap:.45rem; }
+.preis-podium-card h4 { font-size:clamp(.86rem,1.1vw,1rem); line-height:1.35; }
+.preis-podium-card .preis-cover-placeholder span { font-size:.75rem; }
+.preis-ranking h3 { font-size:clamp(1.15rem,1.65vw,1.45rem); }
+.preis-ranking { padding:clamp(1rem,1.8vw,1.4rem); }
+.preis-faq summary { padding:.12rem 0; }
+.preis-page a:focus-visible,.preis-page button:focus-visible,.preis-page summary:focus-visible { outline:3px solid #154f76; outline-offset:3px; }
+@media (max-width:900px) {
+  .preis-hero-grid > img { max-width:340px; }
+  .preis-vote-grid { grid-template-columns:minmax(115px,30%) minmax(0,1fr); }
+  .preis-rule-medal { width:110px; }
+}
+@media (max-width:580px) {
+  .preis-hero-grid > img { max-width:min(100%,255px); }
+  .preis-hero-grid .preis-hero-title { font-size:clamp(1.45rem,6.8vw,2rem); }
+  .preis-vote-grid { grid-template-columns:1fr; gap:1rem; }
+  .preis-editorial-image { min-height:125px; aspect-ratio:16/7; }
+  .preis-rule-medal { width:96px; }
+  .preis-winner { grid-template-columns:minmax(85px,30%) minmax(0,1fr); gap:.8rem; }
+  .preis-winner .preis-congrats { grid-column:1/-1; font-size:.9rem; }
+  .preis-ranking-table { font-size:.87rem; }
+  .preis-ranking-table th,.preis-ranking-table td { padding:.55rem .35rem; font-size:.83rem; }
+  .preis-ranking-table thead th { font-size:.73rem; }
+  .preis-podium { grid-template-columns:1fr; gap:.75rem; }
+  .preis-podium-card { display:grid; grid-template-columns:80px minmax(0,1fr) 50px; grid-template-rows:repeat(4,auto); column-gap:.65rem; row-gap:.15rem; text-align:left; align-items:center; padding:.7rem; }
+  .preis-podium-rank { grid-column:2; grid-row:1; }
+  .preis-podium-card img,.preis-podium-card .preis-cover-placeholder { grid-column:1; grid-row:1/5; width:80px; max-width:80px; align-self:center; }
+  .preis-podium-card h4 { grid-column:2; grid-row:2; margin:0; font-size:1rem; }
+  .preis-podium-card p { grid-column:2; grid-row:3; font-size:.82rem; }
+  .preis-podium-card strong { grid-column:2; grid-row:4; font-size:.9rem; }
+  .preis-podium-step,.preis-podium-step[data-rank="1"],.preis-podium-step[data-rank="2"],.preis-podium-step[data-rank="3"] { grid-column:3; grid-row:1/5; align-self:stretch; min-height:84px; border-radius:4px; font-size:1.3rem; margin:0; }
+  .preis-podium-card .preis-cover-placeholder span { font-size:.7rem; }
+  .preis-ranking { padding:1rem; }
+}
+@media (max-width:360px) {
+  .preis-podium-card { grid-template-columns:64px minmax(0,1fr) 38px; gap:.4rem; }
+  .preis-podium-card img,.preis-podium-card .preis-cover-placeholder { width:64px; max-width:64px; }
+  .preis-podium-card h4 { font-size:.88rem; }
+  .preis-podium-step { font-size:1.1rem; }
+}
+
+.preis-vote-image { width:100%; aspect-ratio:4/3; height:auto; object-fit:cover; border-radius:9px; display:block; }
+@media (max-width:580px) { .preis-vote-image { aspect-ratio:16/9; } }
