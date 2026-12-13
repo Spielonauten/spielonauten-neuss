@@ -150,3 +150,55 @@
 
 .preis-vote-image { width:100%; aspect-ratio:4/3; height:auto; object-fit:cover; border-radius:9px; display:block; }
 @media (max-width:580px) { .preis-vote-image { aspect-ratio:16/9; } }
+
+
+/* Update 8.10 – klare Gewinnerportraits, Medaillen-Platzhalter und mobile Lesbarkeit */
+.preis-page .preis-hero .preis-hero-title {
+  display:block; visibility:visible; opacity:1;
+  color:#20242b; font-family:Georgia,serif;
+  font-size:clamp(2rem,3.8vw,3rem); line-height:1.13;
+  margin:0 0 1.2rem; max-width:22ch;
+}
+.preis-rule-card { display:flow-root; }
+.preis-medal-placeholder {
+  float:right; width:clamp(110px,13vw,150px); aspect-ratio:1;
+  margin:0 0 1rem 1.1rem; border:2px dashed #9baeb7;
+  border-radius:12px; background:#f4f8fa; color:#405765;
+  display:flex; flex-direction:column; justify-content:center;
+  align-items:center; gap:.3rem; text-align:center; padding:.6rem;
+}
+.preis-medal-placeholder span { font-size:.92rem; font-weight:700; }
+.preis-medal-placeholder small { font-size:.77rem; }
+.preis-rule-card .preis-threshold { display:table; }
+.preis-winner { grid-template-columns:minmax(110px,29%) minmax(0,1fr); align-items:start; }
+.preis-winner-description {
+  grid-column:1 / -1; margin:.45rem 0 0;
+  padding-top:.85rem; border-top:1px solid var(--border);
+  font-size:.96rem; line-height:1.62;
+}
+.preis-winner-heading { min-height:2.1rem; }
+.preis-winner-copy .preis-meta { line-height:1.5; }
+.preis-podium-placeholder span { font-size:1.75rem !important; color:#76909f; }
+.preis-podium-placeholder small { font-weight:600; font-size:.78rem; }
+.preis-ranking-table tbody th { font-weight:600; }
+.preis-bottom .preis-vote-inner { max-width:760px; margin-inline:auto; text-align:center; }
+.preis-bottom .preis-vote-inner p { margin-inline:auto; }
+@media (max-width:900px) {
+  .preis-page .preis-hero .preis-hero-title { max-width:initial; }
+  .preis-rule-card { min-height:0; }
+}
+@media (max-width:580px) {
+  .preis-page .preis-hero .preis-hero-title { font-size:clamp(1.7rem,7vw,2.25rem); }
+  .preis-medal-placeholder { width:104px; margin-left:.65rem; }
+  .preis-winner-description { font-size:.9rem; line-height:1.55; }
+  .preis-winner { grid-template-columns:minmax(80px,29%) minmax(0,1fr); gap:.85rem; }
+  .preis-ranking-table th,.preis-ranking-table td { font-size:.84rem; padding:.6rem .3rem; }
+  .preis-ranking-table thead th { font-size:.73rem; }
+  .preis-podium { grid-template-columns:1fr; }
+}
+@media (max-width:360px) {
+  .preis-medal-placeholder { float:none; width:110px; margin:0 0 .75rem; }
+  .preis-ranking-table th,.preis-ranking-table td { font-size:.78rem; padding:.5rem .2rem; }
+  .preis-winner { grid-template-columns:1fr; }
+  .preis-winner-cover { width:min(190px,100%); }
+}

@@ -18,7 +18,7 @@ const heroBild = typeof t.heroBild === 'string' && t.heroBild.startsWith('/bilde
       <div class="shell preis-hero-grid">
         <img src={heroBild} alt={t.heroBildAlt || "Bunte Spielfiguren auf einem Brettspiel"} width="822" height="464" />
         <div>
-          <h1 id="preis-title" class="preis-hero-title">{t.ueberzeile}</h1>
+          <h1 id="preis-title" class="preis-hero-title">{t.ueberzeile || "Der Publikumspreis der Spielonauten Neuss"}</h1>
           <p class="preis-lead">{t.leitspruch}</p>
           {t.einleitung.map(absatz => <p>{absatz}</p>)}
           {aktuellesErgebnis && <a class="preis-hero-link" href="#preistraeger">Zum Preisträger <span aria-hidden="true">↓</span></a>}
@@ -52,13 +52,21 @@ const heroBild = typeof t.heroBild === 'string' && t.heroBild.startsWith('/bilde
         <h2>{t.auszeichnungenTitel}</h2>
         <div class="preis-two-grid">
           <article class="preis-rule-card preis-gold">
-            {aktuellesErgebnis && medaillenPfad(aktuellesErgebnis.medaillen?.gold) && <img class="preis-rule-medal" src={medaillenPfad(aktuellesErgebnis.medaillen.gold)} alt={`Goldmedaille ${aktuellesErgebnis.jahr}`} width="140" height="140" loading="lazy" />}
+            {t.medaillenAktiv && aktuellesErgebnis && medaillenPfad(aktuellesErgebnis.medaillen?.gold) ? (
+              <img class="preis-rule-medal" src={medaillenPfad(aktuellesErgebnis.medaillen.gold)} alt={`Goldmedaille ${aktuellesErgebnis.jahr}`} width="140" height="140" loading="lazy" />
+            ) : (
+              <div class="preis-medal-placeholder" role="img" aria-label="Platzhalter für die Goldmedaille"><span>Goldmedaille</span><small>Bild folgt</small></div>
+            )}
             <h3>{t.goldTitel}</h3>
             <p class="preis-threshold">11+ Bewertungen</p>
             <p>{t.goldErklaerung}</p>
           </article>
           <article class="preis-rule-card preis-silber">
-            {aktuellesErgebnis && medaillenPfad(aktuellesErgebnis.medaillen?.silber) && <img class="preis-rule-medal" src={medaillenPfad(aktuellesErgebnis.medaillen.silber)} alt={`Silbermedaille ${aktuellesErgebnis.jahr}`} width="140" height="140" loading="lazy" />}
+            {t.medaillenAktiv && aktuellesErgebnis && medaillenPfad(aktuellesErgebnis.medaillen?.silber) ? (
+              <img class="preis-rule-medal" src={medaillenPfad(aktuellesErgebnis.medaillen.silber)} alt={`Silbermedaille ${aktuellesErgebnis.jahr}`} width="140" height="140" loading="lazy" />
+            ) : (
+              <div class="preis-medal-placeholder" role="img" aria-label="Platzhalter für die Silbermedaille"><span>Silbermedaille</span><small>Bild folgt</small></div>
+            )}
             <h3>{t.silberTitel}</h3>
             <p class="preis-threshold">6+ Bewertungen</p>
             <p>{t.silberErklaerung}</p>
@@ -85,13 +93,10 @@ const heroBild = typeof t.heroBild === 'string' && t.heroBild.startsWith('/bilde
               <div class="shell">
                 <h2>{mitJahr(t.gewinnerTitel, jahr.jahr)}</h2>
                 <div class="preis-two-grid">
-                  {([['gold',jahr.goldGewinner,t.goldTitel,t.goldGratulation],['silber',jahr.silberGewinner,t.silberTitel,t.silberGratulation]]).map(([kategorie, gewinner, titel, gratulation]) => (
+                  {([['gold',jahr.goldGewinner,t.goldTitel],['silber',jahr.silberGewinner,t.silberTitel]]).map(([kategorie, gewinner, titel]) => (
                     <div class={`preis-winner-card preis-${kategorie}`}>
                       <div class="preis-winner-heading">
                         <h3>{titel}</h3>
-                        {medaillenPfad(jahr.medaillen?.[kategorie]) && (
-                          <img src={medaillenPfad(jahr.medaillen[kategorie])} alt={`${titel} ${jahr.jahr}`} width="100" height="100" loading="lazy" />
-                        )}
                       </div>
                       {gewinner.map(spiel => (
                         <article class="preis-winner">
@@ -112,9 +117,8 @@ const heroBild = typeof t.heroBild === 'string' && t.heroBild.startsWith('/bilde
                               spiel.spieldauerMin && `${spiel.spieldauerMin}${spiel.spieldauerMax && spiel.spieldauerMax !== spiel.spieldauerMin ? `–${spiel.spieldauerMax}` : ''} Min.`,
                               spiel.alterMin && `Ab ${spiel.alterMin} Jahren`
                             ].filter(Boolean).join(' · ')}</p>
-                            {spiel.beschreibung && <p>{spiel.beschreibung}</p>}
                           </div>
-                          <p class="preis-congrats">{mitJahr(gratulation,jahr.jahr)}</p>
+                          {spiel.beschreibung && <p class="preis-winner-description">{spiel.beschreibung}</p>}
                         </article>
                       ))}
                     </div>
@@ -138,7 +142,7 @@ const heroBild = typeof t.heroBild === 'string' && t.heroBild.startsWith('/bilde
                             {coverPfad(spiel.cover) ? (
                               <img src={coverPfad(spiel.cover)} alt={`Spielcover: ${spiel.titel}`} loading="lazy" />
                             ) : (
-                              <div class="preis-cover-placeholder" role="img" aria-label={`Kein Cover vorhanden: ${spiel.titel}`}><span>{spiel.titel}</span><small>{platzhalter}</small></div>
+                              <div class="preis-cover-placeholder preis-podium-placeholder" role="img" aria-label={`Cover für ${spiel.titel} folgt`}><span aria-hidden="true">▧</span><small>Cover folgt</small></div>
                             )}
                             <h4>{spiel.titel}</h4>
                             <p>{spiel.anzahlBewertungen} Bewertungen</p>
