@@ -231,3 +231,8 @@
     align-items: flex-start;
   }
 }
+
+/* Auszeichnungskarten auf weißem Hintergrund */
+#auszeichnungen .preis-rule-card {
+  box-shadow: 0 0 0 1px #dce5e9;
+}
