@@ -19,8 +19,8 @@
   },
   "datenumfang": "Vereinigungsmenge der freigegebenen Top 10 beider Kategorien; alle Spiele mit Rang <= 10 einschließlich Gleichständen",
   "medaillen": {
-    "gold": "/bilder/publikumspreis/gold-2026.png",
-    "silber": "/bilder/publikumspreis/silber-2026.png"
+    "gold": "/bilder/publikumspreis/Goldener Spielonaut Publikumspreis 2026.png",
+    "silber": "/bilder/publikumspreis/Silberner Spielonaut Publikumspreis 2026.png"
   },
   "spiele": [
     {
@@ -40,7 +40,6 @@
       "titel": "Bomb Busters",
       "anzahlBewertungen": 21,
       "bewertungssumme": 93,
-      "cover": null,
       "autor": "Hisashi Hayashi",
       "verlag": "Pegasus Spiele",
       "erscheinungsjahr": 2024,
@@ -65,7 +64,6 @@
       "cover": "/bilder/publikumspreis/spiele/cat-between-us.png",
       "autor": "Sky Huang",
       "verlag": "The Op Games & Distant Nova Creations",
-      "erscheinungsjahr": null,
       "spielerMin": 2,
       "spielerMax": 6,
       "spieldauerMin": 15,
@@ -77,8 +75,7 @@
       "id": "das-politische-talent",
       "titel": "Das politische Talent",
       "anzahlBewertungen": 13,
-      "bewertungssumme": 56,
-      "cover": null
+      "bewertungssumme": 56
     },
     {
       "id": "got-five",
@@ -90,15 +87,13 @@
       "id": "greenwood",
       "titel": "Greenwood",
       "anzahlBewertungen": 6,
-      "bewertungssumme": 27,
-      "cover": null
+      "bewertungssumme": 27
     },
     {
       "id": "harmonies",
       "titel": "Harmonies",
       "anzahlBewertungen": 6,
-      "bewertungssumme": 27,
-      "cover": null
+      "bewertungssumme": 27
     },
     {
       "id": "heat",
@@ -116,12 +111,11 @@
       "id": "moon-colony-bloodbath",
       "titel": "Moon Colony Bloodbath",
       "anzahlBewertungen": 20,
-      "bewertungssumme": 87,
-      "cover": null
+      "bewertungssumme": 87
     },
     {
       "id": "parks",
-      "titel": "Parks",
+      "titel": "Parks TEST",
       "anzahlBewertungen": 13,
       "bewertungssumme": 53
     },
