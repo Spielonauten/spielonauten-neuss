@@ -1,8 +1,10 @@
 {
   "titel": "Der Publikumspreis der Spielonauten Neuss",
   "leitspruch": "Von euch gespielt. Von euch bewertet. Von uns ausgezeichnet.",
-  "heroBild": "/bilder/startseite/meeples-startseite.jpg",
-  "heroBildAlt": "Bunte Spielfiguren auf einem Brettspiel",
+  "heroBild": "/bilder/startseite/Goldener Spielonaut Puplikumspreis.png",
+  "heroBildAlt": "Preismedaille mit goldener schrift und Astronaut",
+  "abstimmungBild": "/bilder/startseite/Wahl.png",
+  "abstimmungBildAlt": "Zettel wird in Box geworfen",
   "einleitung": [
     "Ob Neuerscheinung, Geheimtipp oder zeitloser Klassiker – bei uns zählt das Spielerlebnis. Jedes Jahr zeichnen wir mit dem Goldenen und Silbernen Spielonauten die Brettspiele aus, die bei unseren Spieleveranstaltungen besonders gut angekommen sind.",
     "Dabei entscheidet keine Jury, sondern ihr – unsere Gäste! Eure Bewertungen bestimmen, welche Spiele am Ende des Jahres ausgezeichnet werden."
