@@ -1,0 +1,29 @@
+---
+/** Regeln ohne Medaillen. Mindestanzahlen stammen aus der fachlichen Jahresmethodik. */
+interface Props {
+  auszeichnungenTitel: string;
+  goldTitel: string;
+  goldErklaerung: string;
+  silberTitel: string;
+  silberErklaerung: string;
+  mindestbewertungenGold: number;
+  mindestbewertungenSilber: number;
+}
+const { auszeichnungenTitel, goldTitel, goldErklaerung, silberTitel, silberErklaerung,
+  mindestbewertungenGold, mindestbewertungenSilber } = Astro.props;
+---
+<div class="pp-v2-shell pp-v2-awards" id="auszeichnungen">
+  <h2>{auszeichnungenTitel}</h2>
+  <div class="pp-v2-grid-2">
+    <article class="pp-v2-award pp-v2-award--gold">
+      <h3>{goldTitel}</h3>
+      <p class="pp-v2-threshold">{mindestbewertungenGold}+ Bewertungen</p>
+      <p>{goldErklaerung}</p>
+    </article>
+    <article class="pp-v2-award pp-v2-award--silber">
+      <h3>{silberTitel}</h3>
+      <p class="pp-v2-threshold">{mindestbewertungenSilber}+ Bewertungen</p>
+      <p>{silberErklaerung}</p>
+    </article>
+  </div>
+</div>

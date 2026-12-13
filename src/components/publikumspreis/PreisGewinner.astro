@@ -1,0 +1,60 @@
+---
+/** Jahresmedaillen ausschließlich bei den Preisträgern, niemals bei den Regeln. */
+import { dezimal } from '../../lib/publikumspreis.js';
+interface Spiel {
+  id: string; titel: string; mittelwert: number; anzahlBewertungen: number;
+  coverUrl?: string | null; autor?: string; verlag?: string; erscheinungsjahr?: number;
+  spielerMin?: number; spielerMax?: number; spieldauerMin?: number;
+  spieldauerMax?: number; alterMin?: number; beschreibung?: string;
+}
+interface Props {
+  jahr: number;
+  goldGewinner: Spiel[];
+  silberGewinner: Spiel[];
+  medaillen: { gold: string | null; silber: string | null };
+  texte: { gewinnerTitel: string; goldTitel: string; silberTitel: string };
+}
+const { jahr, goldGewinner, silberGewinner, medaillen, texte } = Astro.props;
+const titel = texte.gewinnerTitel.replaceAll('{jahr}', String(jahr));
+const kategorien = [
+  { id: 'gold', name: texte.goldTitel, medaille: medaillen.gold, spiele: goldGewinner },
+  { id: 'silber', name: texte.silberTitel, medaille: medaillen.silber, spiele: silberGewinner }
+];
+const detailZeile = (s: Spiel) => [
+  s.spielerMin ? `${s.spielerMin}${s.spielerMax && s.spielerMax !== s.spielerMin ? `–${s.spielerMax}` : ''} Personen` : '',
+  s.spieldauerMin ? `${s.spieldauerMin}${s.spieldauerMax && s.spieldauerMax !== s.spieldauerMin ? `–${s.spieldauerMax}` : ''} Min.` : '',
+  s.alterMin ? `Ab ${s.alterMin} Jahren` : ''
+].filter(Boolean).join(' · ');
+---
+<div class="pp-v2-shell pp-v2-winners" id="preistraeger">
+  <h2>{titel}</h2>
+  <div class="pp-v2-grid-2">
+    {kategorien.map(k => (
+      <section class={`pp-v2-winner-card pp-v2-winner-card--${k.id}`} aria-label={k.name}>
+        <header class="pp-v2-winner-card__header">
+          <h3>{k.name}</h3>
+          {k.medaille && <img class="pp-v2-winner-card__medal" src={k.medaille} alt={`${k.name} – Medaille ${jahr}`} width="140" height="140" loading="lazy" />}
+        </header>
+        {k.spiele.map(s => (
+          <article class="pp-v2-winner">
+            {s.coverUrl ? (
+              <img class="pp-v2-winner__cover" src={s.coverUrl} alt={`Spielcover: ${s.titel}`} loading="lazy" width="180" height="180" />
+            ) : (
+              <div class="pp-v2-cover-placeholder" role="img" aria-label={`Kein Cover vorhanden: ${s.titel}`}>Cover folgt</div>
+            )}
+            <div class="pp-v2-winner__info">
+              <h4>{s.titel}</h4>
+              <p class="pp-v2-winner__score">{dezimal(s.mittelwert)} <small>von 5</small></p>
+              <p class="pp-v2-winner__count">{s.anzahlBewertungen} Bewertungen</p>
+              {[s.autor, s.verlag, s.erscheinungsjahr].filter(Boolean).length > 0 && (
+                <p class="pp-v2-winner__meta">{[s.autor, s.verlag, s.erscheinungsjahr].filter(Boolean).join(' · ')}</p>
+              )}
+              {detailZeile(s) && <p class="pp-v2-winner__meta">{detailZeile(s)}</p>}
+            </div>
+            {s.beschreibung && <p class="pp-v2-winner__description">{s.beschreibung}</p>}
+          </article>
+        ))}
+      </section>
+    ))}
+  </div>
+</div>

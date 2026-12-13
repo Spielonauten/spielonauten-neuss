@@ -1,0 +1,20 @@
+---
+interface Props {
+  abschlussTitel: string;
+  abschlussText: string;
+  umfrageLink: string | null;
+  buttonText: string;
+  aktuellesBewertungsjahr: number;
+}
+const { abschlussTitel, abschlussText, umfrageLink, buttonText, aktuellesBewertungsjahr } = Astro.props;
+const text = abschlussText.replaceAll('{jahr}', String(aktuellesBewertungsjahr));
+const sichereUmfrage = (() => {
+  try { const u = new URL(umfrageLink ?? ''); return u.protocol === 'https:' ? u.href : null; }
+  catch { return null; }
+})();
+---
+<div class="pp-v2-shell pp-v2-outro">
+  <h2>{abschlussTitel}</h2>
+  <p>{text}</p>
+  {sichereUmfrage && <a class="pp-v2-button pp-v2-button--primary" href={sichereUmfrage} target="_blank" rel="noopener noreferrer">{buttonText}<span class="sr-only"> (öffnet in einem neuen Tab)</span></a>}
+</div>
