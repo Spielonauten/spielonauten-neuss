@@ -63,4 +63,3 @@ export function medaillenPfad(datei) {
   }
   return `/bilder/publikumspreis/${encodeURIComponent(datei)}`;
 }
-}
