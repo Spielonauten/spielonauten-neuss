@@ -850,6 +850,14 @@ content:
   - name: heroBildAlt
     label: Einleitungsfoto – Alternativtext
     type: string
+  - name: abstimmungBild
+    label: Abstimmungsbereich – Foto
+    type: image
+    options:
+      media: publikumspreishero
+  - name: abstimmungBildAlt
+    label: Abstimmungsbereich – Bildbeschreibung
+    type: string
   - name: einleitung
     label: Einleitung (Absätze)
     type: text
