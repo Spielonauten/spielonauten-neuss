@@ -53,10 +53,14 @@ export function coverPfad(cover) {
   if (bereinigt.startsWith('bilder/publikumspreis/')) return `/${bereinigt}`;
   return `/bilder/publikumspreis/spiele/${bereinigt}`;
 }
-
 export function medaillenPfad(datei) {
   if (!datei || typeof datei !== 'string') return null;
-  if (/^\/bilder\/publikumspreis\/[a-z0-9._-]+\.(?:png|webp|jpg)$/i.test(datei)) return datei;
-  if (!/^[a-z0-9._-]+\.(?:png|webp|jpg)$/i.test(datei)) return null;
-  return `/bilder/publikumspreis/${datei}`;
+  if (/^\/bilder\/publikumspreis\/[a-z0-9._ -]+\.(?:png|webp|jpg)$/i.test(datei)) {
+    return encodeURI(datei);
+  }
+  if (!/^[a-z0-9._ -]+\.(?:png|webp|jpg)$/i.test(datei)) {
+    return null;
+  }
+  return `/bilder/publikumspreis/${encodeURIComponent(datei)}`;
+}
 }
