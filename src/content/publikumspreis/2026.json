@@ -40,6 +40,7 @@
       "titel": "Bomb Busters",
       "anzahlBewertungen": 21,
       "bewertungssumme": 93,
+      "cover": "/bilder/publikumspreis/spiele/BomBBusters.png",
       "autor": "Hisashi Hayashi",
       "verlag": "Pegasus Spiele",
       "erscheinungsjahr": 2024,
@@ -75,7 +76,8 @@
       "id": "das-politische-talent",
       "titel": "Das politische Talent",
       "anzahlBewertungen": 13,
-      "bewertungssumme": 56
+      "bewertungssumme": 56,
+      "cover": "/bilder/publikumspreis/spiele/Das politische Talent.png"
     },
     {
       "id": "got-five",
@@ -87,13 +89,15 @@
       "id": "greenwood",
       "titel": "Greenwood",
       "anzahlBewertungen": 6,
-      "bewertungssumme": 27
+      "bewertungssumme": 27,
+      "cover": "/bilder/publikumspreis/spiele/Greenwood.png"
     },
     {
       "id": "harmonies",
       "titel": "Harmonies",
       "anzahlBewertungen": 6,
-      "bewertungssumme": 27
+      "bewertungssumme": 27,
+      "cover": "/bilder/publikumspreis/spiele/Harmonies.png"
     },
     {
       "id": "heat",
@@ -111,7 +115,8 @@
       "id": "moon-colony-bloodbath",
       "titel": "Moon Colony Bloodbath",
       "anzahlBewertungen": 20,
-      "bewertungssumme": 87
+      "bewertungssumme": 87,
+      "cover": "/bilder/publikumspreis/spiele/Moon Colony Bloodbath.jpg"
     },
     {
       "id": "parks",
