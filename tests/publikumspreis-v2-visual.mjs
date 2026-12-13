@@ -101,7 +101,18 @@ async function verifyCommon(page, profile, archive) {
   if (overflow.contentWidth > overflow.viewportWidth + 2) {
     warning(`${archive ? 'Archiv' : '2026'} ${profile.name}: horizontales Overflow um ${overflow.contentWidth - overflow.viewportWidth}px`);
   }
-  // Prüft defekte sichtbare Bilder; unsichtbares Archivjahr bleibt außen vor.
+  // Prüft defekte sichtbare Bilder; unsichtbares Archivjahr bleibt außen vor.  
+  // Sichtbare Bilder einschließlich Lazy-Loading vollständig laden.
+  for (const image of await page.locator('.pp-v2-page img:visible').all()) {
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate(async img => {
+      try {
+        await img.decode();
+      } catch {
+        // Tatsächlich defekte Bilder erkennt die anschließende Prüfung.
+      }
+    });
+  }
   const broken = await page.locator('.pp-v2-page img:visible').evaluateAll(images => images
     .filter(img => !img.complete || img.naturalWidth === 0)
     .map(img => img.getAttribute('src')));
