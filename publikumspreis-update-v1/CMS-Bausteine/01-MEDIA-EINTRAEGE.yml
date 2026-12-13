@@ -1,0 +1,28 @@
+# Diese Einträge direkt unter der bestehenden media:-Liste einfügen, VOR content:
+- name: publikumspreiscover
+  label: Publikumspreis – Spielcover
+  input: public/bilder/publikumspreis/spiele
+  output: /bilder/publikumspreis/spiele
+  extensions:
+  - jpg
+  - jpeg
+  - png
+  - webp
+- name: publikumspreismedaillen
+  label: Publikumspreis – Jahresmedaillen
+  input: public/bilder/publikumspreis
+  output: /bilder/publikumspreis
+  extensions:
+  - jpg
+  - jpeg
+  - png
+  - webp
+- name: publikumspreishero
+  label: Publikumspreis – Einleitungsfoto
+  input: public/bilder/startseite
+  output: /bilder/startseite
+  extensions:
+  - jpg
+  - jpeg
+  - png
+  - webp
