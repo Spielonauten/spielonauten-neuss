@@ -1,0 +1,25 @@
+name: Publikumspreis – Branch-Prüfung ohne Deployment
+
+on:
+  push:
+    branches:
+      - feature/publikumspreis-v1
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefung:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Abhängigkeiten installieren
+        run: npm install --no-audit --no-fund
+      - name: Jahresdaten, Rangfolgen und Gleichstände prüfen
+        run: node tests/publikumspreis.test.mjs
+      - name: Astro-Website bauen (keine Veröffentlichung)
+        run: npm run build
