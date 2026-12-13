@@ -12,6 +12,7 @@
   "abstimmungText": "Du hast bei einer unserer Veranstaltungen ein Brettspiel gespielt? Dann bewerte es und entscheide mit, welche Spiele {jahr} ausgezeichnet werden.",
   "abstimmungButton": "Jetzt für {jahr} abstimmen",
   "auszeichnungenTitel": "Unsere beiden Auszeichnungen",
+  "medaillenAktiv": true,
   "goldTitel": "Goldener Spielonaut",
   "goldErklaerung": "Mit dem Goldenen Spielonauten zeichnen wir das Brettspiel aus, das unsere Gäste im Bewertungsjahr am besten bewertet haben. Voraussetzung sind mindestens elf abgegebene Bewertungen.",
   "silberTitel": "Silberner Spielonaut",
