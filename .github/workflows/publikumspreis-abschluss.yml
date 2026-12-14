@@ -1,0 +1,315 @@
+name: Publikumspreis 2.0 – CMS-Jahresupload und V2-Fertigstellung
+
+on:
+  workflow_run:
+    workflows:
+      - "Spielonauten-Website veröffentlichen"
+    types:
+      - completed
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publikumspreis-abschluss-cms
+  cancel-in-progress: false
+
+jobs:
+  fertigstellen:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.publizieren.outputs.page_url }}
+    steps:
+      - name: Aktuellen Stand von main laden
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Node.js 24 bereitstellen
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Website-Abhängigkeiten installieren
+        run: npm install --no-audit --no-fund
+      - name: CMS-Upload prüfen, V2 vorbereiten und Schutzregeln anwenden
+        id: vorbereiten
+        shell: bash
+        run: |
+          node --input-type=module <<'PP_JAVASCRIPT'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import assert from 'node:assert/strict';
+          import {pruefeJahresdaten, berechneRangliste} from './src/lib/publikumspreis-final.js';
+          
+          /*
+           * Automatische Freigabe und Veröffentlichung des Publikumspreises.
+           * Start durch das Installations-Workflowfile oder durch einen JSON-Upload in Pages CMS.
+           * Eingelesen werden ausschließlich aggregierte Jahresdateien; niemals Excel-Einzelwerte.
+           */
+          const BASIS = 'src/content/publikumspreis-final';
+          const EINGANG = 'src/content/publikumspreis-upload';
+          const JAHR = /^([12]\d{3})\.json$/;
+          const LIES = p => fs.readFileSync(p, 'utf8');
+          const JSON_LESEN = p => JSON.parse(LIES(p));
+          const SCHREIBE = (p, s) => {
+            fs.mkdirSync(path.dirname(p), {recursive:true});
+            if (!fs.existsSync(p) || LIES(p) !== s) fs.writeFileSync(p, s, 'utf8');
+          };
+          const J_SCHREIBE = (p, v) => SCHREIBE(p, JSON.stringify(v,null,2)+'\n');
+          const OBJEKT = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+          const FELDER = ['cover','autor','verlag','erscheinungsjahr','spielerMin','spielerMax','spieldauerMin','spieldauerMax','alterMin','beschreibung'];
+          const NORM = s => String(s ?? '').normalize('NFC').trim().toLocaleLowerCase('de-DE');
+          const EXAKT = (v, keys, ort) => {
+            if (!OBJEKT(v)) throw Error(ort + ': JSON-Objekt erwartet.');
+            for(const k of Object.keys(v)) if (!keys.includes(k)) throw Error(`${ort}: Unbekanntes Feld ${k}. Bitte nur die erzeugte Jahres-JSON hochladen.`);
+          };
+          const KEIN_EINZELDATEN = j => {
+            EXAKT(j, ['schemaVersion','jahr','status','datenquelle','statistik','spiele'],'Jahr');
+            EXAKT(j.statistik, ['abgegebeneBewertungen','auswertbareBewertungen','bewerteteSpiele'],'Statistik');
+            if (!Array.isArray(j.spiele)) throw Error('Spiele-Liste fehlt.');
+            for (const [i,s] of j.spiele.entries()) EXAKT(s,['id','titel','anzahlBewertungen','bewertungssumme'],`Spiel ${i+1}`);
+          };
+          function kontrolliere(j, year) {
+            KEIN_EINZELDATEN(j);
+            if (j.jahr !== year || j.schemaVersion !== '2.0' || j.status !== 'entwurf' || j.datenquelle !== 'einzelbewertungen-import')
+              throw Error(`Jahr ${year}: Nur die vom lokalen Werkzeug erstellte JJJJ.json im Status "entwurf" ist erlaubt.`);
+            const fehler = pruefeJahresdaten(j);
+            if (fehler.length) throw Error(`Jahr ${year}: ${fehler.join('; ')}`);
+            if (!j.spiele.length || j.spiele.length > 100) throw Error('Eine vollständige Top-10-Rangliste fehlt.');
+            const s = j.statistik;
+            if (s.abgegebeneBewertungen !== s.auswertbareBewertungen || s.bewerteteSpiele < j.spiele.length || s.auswertbareBewertungen < 10)
+              throw Error(`Jahr ${year}: Statistik ist nicht mit einem vollständig geprüften Excel-Import vereinbar.`);
+            if (j.spiele.reduce((n,x)=>n+x.anzahlBewertungen,0) > s.auswertbareBewertungen)
+              throw Error('Mehr Top-10-Bewertungen als auswertbare Gesamtbewertungen.');
+            const rang = berechneRangliste(j.spiele);
+            if (rang.length !== j.spiele.length || rang.length > s.bewerteteSpiele)
+              throw Error('Top 10 enthält zusätzliche Einträge jenseits von Rang 10 oder unzulässige Spiele.');
+            if (rang.some((x,i)=>x.id!==j.spiele[i].id)) throw Error('Die Top 10 sind nicht nach dem verbindlichen Mittelwert und Gleichstandsverfahren sortiert.');
+          }
+          function erhalteMetadaten(neu, alt) {
+            const nachId=new Map((alt?.spiele||[]).map(x=>[x.id,x]));
+            const nachName=new Map((alt?.spiele||[]).map(x=>[NORM(x.titel),x]));
+            let count=0;
+            const result=structuredClone(neu);
+            result.status='freigegeben';
+            result.spiele=result.spiele.map(s=>{
+              const a=nachId.get(s.id)||nachName.get(NORM(s.titel));
+              if(!a)return s;
+              let gefunden=false;
+              for (const k of FELDER) if (a[k] !== undefined && a[k] !== null && a[k] !== '') { s[k] = a[k]; gefunden=true; }
+              if(gefunden)count++;
+              return s;
+            });
+            return {jahr:result,erhalten:count};
+          }
+          function richteCmsEin() {
+            const datei='.pages.yml';
+            let y=LIES(datei);
+            if (!/^media:\s*$/m.test(y) || !/^content:\s*$/m.test(y)) throw Error('Bestehende .pages.yml hat nicht die erwartete Struktur – keine Änderung.');
+            // Die drei alten V1-Formulare entfallen im CMS; V1-Dateien bleiben für Rollback erhalten.
+            const altStart=y.indexOf('\n- name: publikumspreis-einstellungen\n');
+            const neuStart=y.indexOf('\n- name: publikumspreis-final-texte\n');
+            if(altStart!==-1 && neuStart!==-1 && neuStart>altStart){
+              const altSection=y.slice(altStart,neuStart);
+              if(!altSection.includes('\n- name: publikumspreis-texte\n') || !altSection.includes('\n- name: publikumspreis-2026\n'))
+                throw Error('CMS-V1-Formulare anders als erwartet – keine automatische Löschung.');
+              y=y.slice(0,altStart)+y.slice(neuStart);
+              console.log('CMS: drei V1-Formulare aus der Navigation entfernt.');
+            }
+            const medAltStart=y.indexOf('\n- name: publikumspreismedaillen\n');
+            const medNext=y.indexOf('\n- name: publikumspreishero\n');
+            if(medAltStart!==-1 && medNext>medAltStart) y=y.slice(0,medAltStart)+y.slice(medNext);
+            y=y.replace('label: Publikumspreis 2.0 – Texte und FAQ (Entwurf)','label: Publikumspreis – Texte und FAQ');
+            y=y.replace('label: Publikumspreis 2.0 – Ergebnisjahre (aus Excel-Import)','label: Publikumspreis – Ergebnisjahre und Spielinfos');
+            y=y.replace('label: Publikumspreis 2.0 – Abstimmung und Freigaben','label: Publikumspreis – Abstimmung und Freigaben');
+            if (!y.includes('name: publikumspreis-json-upload')) {
+              const medien=`- name: publikumspreis-json-upload\n  label: Publikumspreis – Jahresdatei hochladen\n  input: src/content/publikumspreis-upload\n  output: /_intern/publikumspreis-upload\n  extensions:\n  - json\n  rename: false\n  maxsize: 250KB\n`;
+              y=y.replace(/^content:\s*$/m,medien+'content:');
+              console.log('CMS: neue JSON-Uploadbibliothek eingerichtet.');
+            } else console.log('CMS: JSON-Uploadbibliothek bereits vorhanden.');
+            SCHREIBE(datei,y);
+            SCHREIBE(path.join(EINGANG,'README.md'),`# Publikumspreis – JSON-Eingang\n\nNur im Pages CMS hochladen: **JJJJ.json**, erzeugt mit dem lokalen Excel-Werkzeug.\n\nDie GitHub-Aktion prüft die aggregierten Ergebnisse, übernimmt vorhandene Cover und Texte,\nveröffentlicht das Jahr bei erfolgreicher Prüfung und entfernt die Eingangsdatei wieder.\nUngültige Eingangsdateien werden nicht veröffentlicht. Keine Excel-Rohdaten hochladen.\n`);
+          }
+          function stelleV2Live() {
+            const route='src/pages/publikumspreis.astro';
+            if (!LIES(route).includes("from '../data/publikumspreis-final.js'")) {
+              SCHREIBE(route, `---\nimport Layout from '../layouts/Layout.astro';\nimport PreisSeiteFinal from '../components/publikumspreis/PreisSeiteFinal.astro';\nimport { publikumspreisFinal } from '../data/publikumspreis-final.js';\n---\n<Layout title="Publikumspreis – Spielonauten Neuss" description="Der Publikumspreis der Spielonauten Neuss: Preisträger, Top 10, frühere Ergebnisse und aktuelle Abstimmung.">\n  <PreisSeiteFinal modell={publikumspreisFinal} />\n</Layout>\n`);
+              console.log('Website: die neue V2 ist als öffentliche Seite aktiviert.');
+            }
+            const freigaben=path.join(BASIS,'freigaben.json');
+            const c=JSON_LESEN(freigaben);
+            if(!Array.isArray(c.veroeffentlichteJahre)) throw Error('Freigabeliste ist beschädigt.');
+            const pf=path.join(BASIS,'2026.json');
+            const j=JSON_LESEN(pf);
+            if(j.jahr!==2026 || pruefeJahresdaten(j).length) throw Error('Bestehende finale 2026er Daten fehlen oder sind ungültig.');
+            if (!['entwurf','freigegeben'].includes(j.status)) throw Error('2026 besitzt keinen gültigen Freigabestatus.');
+            // Die manuell als final bestätigten 2026er Daten liegen bereits im Repository.
+            if(j.status==='entwurf') {j.status='freigegeben';J_SCHREIBE(pf,j);}
+            if(!c.veroeffentlichteJahre.includes(2026)){
+              c.veroeffentlichteJahre.push(2026);
+              c.veroeffentlichteJahre.sort((a,b)=>a-b);
+              J_SCHREIBE(freigaben,c);
+            }
+            console.log('2026: fachlich bestätigter Datensatz zur V2-Veröffentlichung eingetragen.');
+          }
+          function dokumentiereCmsAblauf() {
+            const p=path.join(BASIS,'README.md');
+            SCHREIBE(p,`# Publikumspreis 2.0 – Jahresergebnisse und automatischer CMS-Upload
+          
+          Die öffentliche Webseite verwendet seit Aktivierung die neue V2-Gestaltung mit **einem Preis**, einer
+          **Top 10 ab zehn Bewertungen** und einem platzsparenden Top-3-Rückblick auf frühere Jahre.
+          
+          ## Jahresdaten hochladen
+          
+          1. Die Excel-Auswertung lokal mit \`tools/publikumspreis-import.html\` (und JS im selben Verzeichnis)
+             als aggregierte \`JJJJ.json\` erzeugen. Das lokale Werkzeug ist nur zur JSON-Erstellung nötig;
+             der separate GitHub-Token-Schritt wird **nicht** verwendet.
+          2. In [Pages CMS](https://app.pagescms.org/) die Medienbibliothek
+             **Publikumspreis – Jahresdatei hochladen** öffnen und die Datei \`JJJJ.json\` hochladen.
+          3. Sobald der vorhandene Webseiten-Deploy erfolgreich abgeschlossen ist, beginnt der
+             Workflow \`publikumspreis-abschluss.yml\` mit der Prüfung. Bei Erfolg schreibt er die Jahresdaten
+             nach \`src/content/publikumspreis-final/JJJJ.json\`, ergänzt vorhandene Cover und Beschreibungen,
+             setzt \`status: freigegeben\`, ergänzt die Freigabeliste und veröffentlicht die neue Seite.
+          4. Die eingereichte Datei wird nach erfolgreicher Übernahme aus der CMS-Eingangsbibliothek entfernt.
+             Bei ungültigen Daten bleibt der bereits veröffentlichte Stand erhalten; die Aktion schlägt sichtbar fehl.
+          
+          Die jährliche Freigabe liegt im bewusst ausgelösten **Upload**. Die Kontrollregeln prüfen Format,
+          Skala 1–5, Mindestgrenze 10, Rangfolge und plausible Statistik. Aus einer JSON mit nur den Top 10
+          lassen sich die ursprünglich eingegebenen Einzelbewertungen nicht vollständig rekonstruieren.
+          
+          ## Redaktionelle Pflege
+          
+          Im CMS-Bereich **Publikumspreis – Ergebnisjahre und Spielinfos** können Cover und Beschreibungen
+          bearbeitet werden. Die berechneten Zahlen bleiben gesperrt.
+          
+          ## Datenschutz und Schutzgrenzen
+          
+          Keine Excel-Rohdaten, keine Einzelbewertungen und keine GitHub-Tokens in das öffentliche Repository
+          laden. Die Medienbibliothek erlaubt nur JSON-Dateien. Die öffentlich dargestellte Seite wird nur nach
+          positiver Fachprüfung und erfolgreichem Website-Build aktualisiert. Der alte V1-Code bleibt für einen
+          Rollback vorerst im Repository, ist aber nicht mehr als öffentliche Publikumspreis-Seite aktiv.
+          `);
+          }
+          function passeTestsAn(){
+            // Vorhandene Fachtests enthielten noch bewusst den V2-Entwurfsstand.
+            const ft='tests/publikumspreis-final.test.mjs';
+            let s=LIES(ft);
+            s=s.replace("assert.equal(original2026.status,'entwurf');", "assert.equal(original2026.status,'freigegeben');");
+            s=s.replace("assert.deepEqual(config.veroeffentlichteJahre,[]);", "assert.ok(config.veroeffentlichteJahre.includes(2026));");
+            SCHREIBE(ft,s);
+            // Der GitHub-Direktimport wird weiterhin isoliert mit einem *unveröffentlichten* Testentwurf getestet.
+            const jt='tests/publikumspreis-jahresimport.test.mjs';
+            let z=LIES(jt);
+            if (!z.includes("original.status='entwurf';")) z=z.replace("const original=JSON.parse(readFileSync(new URL('../src/content/publikumspreis-final/2026.json',import.meta.url)));",
+              "const original=JSON.parse(readFileSync(new URL('../src/content/publikumspreis-final/2026.json',import.meta.url)));\noriginal.status='entwurf';");
+            SCHREIBE(jt,z);
+          }
+          function liesUndVerarbeiteUploads(){
+            const entries=fs.readdirSync(EINGANG,{withFileTypes:true}).filter(x=>x.isFile() && x.name.toLowerCase().endsWith('.json'));
+            if(!entries.length){console.log('CMS: kein neuer Jahresupload vorhanden.');return;}
+            const cfgP=path.join(BASIS,'freigaben.json');
+            const cfg=JSON_LESEN(cfgP);
+            if (!Array.isArray(cfg.veroeffentlichteJahre)) throw Error('Ungültige Veröffentlichungsdatei.');
+            const vorgemerkt=[];
+            // Erst alle Uploads prüfen, dann Dateien verändern – kein Teilimport bei mehreren fehlerhaften Dateien.
+            for(const entry of entries){
+              const m=JAHR.exec(entry.name);
+              if (!m) throw Error(`Ungültiger Dateiname: ${entry.name}. Erlaubt ist nur JJJJ.json.`);
+              const year=Number(m[1]);
+              const eingang=path.join(EINGANG,entry.name);
+              if(fs.statSync(eingang).size>250*1024) throw Error(`Datei ${entry.name} ist größer als 250 KB.`);
+              const d=JSON_LESEN(eingang);
+              kontrolliere(d,year);
+              const pf=path.join(BASIS,entry.name);
+              const alt=fs.existsSync(pf)?JSON_LESEN(pf):null;
+              if(alt && alt.jahr!==year)throw Error(`Bestehende Jahresdatei ${entry.name} passt nicht zum Upload.`);
+              const {jahr,erhalten}=erhalteMetadaten(d,alt);
+              const valid=pruefeJahresdaten(jahr);
+              if(valid.length) throw Error(`Ergebnisdatei ${entry.name} wurde nach Metadatenübernahme ungültig: ${valid.join('; ')}`);
+              vorgemerkt.push({year,eingang,pf,jahr,erhalten});
+            }
+            for(const x of vorgemerkt){
+              J_SCHREIBE(x.pf,x.jahr);
+              if(!cfg.veroeffentlichteJahre.includes(x.year))cfg.veroeffentlichteJahre.push(x.year);
+              fs.unlinkSync(x.eingang);
+              console.log(`${x.year}: freigegeben, ${x.jahr.spiele.length} Top-10-Einträge, ${x.erhalten} Spielmetadaten erhalten.`);
+            }
+            cfg.veroeffentlichteJahre.sort((a,b)=>a-b);
+            J_SCHREIBE(cfgP,cfg);
+          }
+          function pruefeGesamtzustand(){
+            const cfg=JSON_LESEN(path.join(BASIS,'freigaben.json'));
+            assert.ok(cfg.veroeffentlichteJahre.includes(2026),'2026 muss nach der Installation freigegeben sein.');
+            assert.ok(LIES('src/pages/publikumspreis.astro').includes("from '../data/publikumspreis-final.js'"));
+            const files=fs.readdirSync(BASIS).filter(n=>/^\d{4}\.json$/.test(n));
+            for(const year of cfg.veroeffentlichteJahre){
+              const file=path.join(BASIS,year+'.json');
+              assert.ok(fs.existsSync(file),`Freigegebenes Jahr ${year} fehlt.`);
+              const j=JSON_LESEN(file);
+              assert.equal(j.status,'freigegeben',`Jahr ${year} ist nicht freigegeben.`);
+              assert.deepEqual(pruefeJahresdaten(j),[],`Jahr ${year} hat Fehler.`);
+            }
+            assert.ok(files.length>0);
+          }
+          
+          richteCmsEin();
+          stelleV2Live();
+          passeTestsAn();
+          dokumentiereCmsAblauf();
+          liesUndVerarbeiteUploads();
+          pruefeGesamtzustand();
+          console.log('ERGEBNIS: CMS-Uploadkonfiguration, Jahresfreigaben und V2-Route erfolgreich geprüft.');
+          PP_JAVASCRIPT
+          if [ -n "$(git status --porcelain -- .pages.yml src/pages/publikumspreis.astro src/content/publikumspreis-final src/content/publikumspreis-upload tests/publikumspreis-final.test.mjs tests/publikumspreis-jahresimport.test.mjs)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Es gibt geprüfte Änderungen zur Veröffentlichung."
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Keine neuen Jahresdaten – bestehender Deploy ist aktuell."
+          fi
+
+      - name: Alte und neue Fachtests plus Importtests
+        if: steps.vorbereiten.outputs.changed == 'true'
+        run: |
+          node --test tests/publikumspreis-v2.test.mjs
+          node --test tests/publikumspreis-final.test.mjs tests/publikumspreis-jahresimport.test.mjs
+
+      - name: Finale Website aufbauen und Fehler abfangen
+        if: steps.vorbereiten.outputs.changed == 'true'
+        run: npm run build
+
+      - name: Nur geprüfte Ergebnis- und CMS-Dateien nach main übernehmen
+        if: steps.vorbereiten.outputs.changed == 'true'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- .pages.yml src/pages/publikumspreis.astro src/content/publikumspreis-final src/content/publikumspreis-upload tests/publikumspreis-final.test.mjs tests/publikumspreis-jahresimport.test.mjs
+          if git diff --cached --quiet; then
+            echo "Keine Dateiänderung zu committen."
+          else
+            git commit -m "Publikumspreis 2.0: CMS-Jahresergebnis prüfen und veröffentlichen"
+            git push origin HEAD:main
+          fi
+
+      - name: GitHub Pages vorbereiten
+        if: steps.vorbereiten.outputs.changed == 'true'
+        uses: actions/configure-pages@v5
+      - name: Geprüfte finale Webseite bereitstellen
+        if: steps.vorbereiten.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - name: Neue V2-Seite automatisch veröffentlichen
+        if: steps.vorbereiten.outputs.changed == 'true'
+        uses: actions/deploy-pages@v4
+        id: publizieren
