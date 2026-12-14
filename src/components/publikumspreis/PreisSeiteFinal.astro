@@ -1,0 +1,114 @@
+---
+/**
+ * NEUE Publikumspreis-V2-Seite – absichtlich nur als Komponente, KEINE öffentliche Route.
+ * Aktivierung erfolgt erst nach gesonderter Nutzerfreigabe durch den späteren Seitentausch.
+ * Fachliche Daten kommen ausschließlich aus der validierten Modellaufbereitung.
+ */
+import '../../styles/publikumspreis-final.css';
+import { dezimal, ganzzahlFormatiert } from '../../lib/publikumspreis-final.js';
+interface Props { modell: any }
+const { modell } = Astro.props;
+const t = modell.texte;
+const aktuell = modell.aktuellesErgebnis;
+const archiv = modell.archivJahre || [];
+const mitJahr = (s: string, jahr: number) => String(s ?? '').replaceAll('{jahr}',String(jahr));
+const heroBild = /^\/bilder\/startseite\/[^?#%\\]+\.(?:png|jpe?g|webp)$/i.test(t.heroBild ?? '')
+  ? encodeURI(t.heroBild) : '/bilder/startseite/meeples-startseite.jpg';
+const aktiverLink = /^https:\/\/[^\s]+$/i.test(modell.abstimmung.link ?? '') ? modell.abstimmung.link : null;
+---
+<div class="pp-final-page">
+  <!-- 1: Einleitung – genau EIN Button -->
+  <section class="pp-final-band pp-final-band--blue" aria-label="Einleitung zum Publikumspreis">
+    <div class="pp-final-shell pp-final-hero">
+      <img class="pp-final-hero__image" src={heroBild} alt={t.heroBildAlt || 'Publikumspreis der Spielonauten Neuss'} width="822" height="464" />
+      <div>
+        <h1>{t.titel}</h1>
+        {t.einleitung.map((p: string) => <p>{p}</p>)}
+        {aktiverLink && <a class="pp-final-button" href={aktiverLink} target="_blank" rel="noopener noreferrer">{modell.abstimmung.buttonText}<span class="sr-only"> (öffnet in neuem Tab)</span></a>}
+      </div>
+    </div>
+  </section>
+
+  <!-- 2: Jahresstatistik – weiß -->
+  <section class="pp-final-band pp-final-band--white" aria-label="Jahresstatistik">
+    <div class="pp-final-shell pp-final-stats">
+      <h2>{aktuell ? mitJahr(t.statistikTitel, aktuell.jahr) : 'Das Bewertungsjahr – noch nicht freigegeben'}</h2>
+      {aktuell ? <div class="pp-final-stats__grid">
+        <div><strong>{ganzzahlFormatiert(aktuell.statistik.abgegebeneBewertungen)}</strong><span>{t.bewertungenLabel}</span></div>
+        <div><strong>{ganzzahlFormatiert(aktuell.statistik.bewerteteSpiele)}</strong><span>{t.spieleLabel}</span></div>
+      </div> : <p class="pp-final-note">Für die neue Rangliste mit mindestens zehn Bewertungen liegen noch keine vollständig geprüften Jahresergebnisse vor.</p>}
+    </div>
+  </section>
+
+  <!-- 3: genau eine Auszeichnung – keine Medaillen -->
+  <section class="pp-final-band pp-final-band--blue" aria-label="Preisträger">
+    <div class="pp-final-shell pp-final-winners" id="preistraeger">
+      <h2>{aktuell ? mitJahr(t.gewinnerTitel, aktuell.jahr) : 'Unser Preisträger'}</h2>
+      {aktuell ? <div class="pp-final-winners__list">
+        {aktuell.gewinner.map((s: any) => <article class="pp-final-winner">
+          {s.coverUrl ? <img class="pp-final-winner__cover" src={s.coverUrl} loading="lazy" width="200" height="200" alt={`Spielcover: ${s.titel}`} />
+          : <div class="pp-final-cover-placeholder" role="img" aria-label={`Kein Cover vorhanden: ${s.titel}`}>Cover folgt</div>}
+          <div class="pp-final-winner__content">
+            <h3>{s.titel}</h3>
+            <p class="pp-final-winner__score">{dezimal(s.mittelwert)} <small>von 5 Punkten</small></p>
+            <p><strong>{ganzzahlFormatiert(s.anzahlBewertungen)} Bewertungen</strong></p>
+            {[s.autor,s.verlag,s.erscheinungsjahr].some(Boolean) && <p class="pp-final-winner__meta">{[s.autor,s.verlag,s.erscheinungsjahr].filter(Boolean).join(' · ')}</p>}
+            {[s.spielerMin && `${s.spielerMin}${s.spielerMax && s.spielerMax !== s.spielerMin ? `–${s.spielerMax}` : ''} Personen`,
+              s.spieldauerMin && `${s.spieldauerMin}${s.spieldauerMax && s.spieldauerMax !== s.spieldauerMin ? `–${s.spieldauerMax}` : ''} Min.`,
+              s.alterMin && `Ab ${s.alterMin} Jahren`].some(Boolean) &&
+              <p class="pp-final-winner__meta">{[s.spielerMin && `${s.spielerMin}${s.spielerMax && s.spielerMax !== s.spielerMin ? `–${s.spielerMax}` : ''} Personen`,
+                s.spieldauerMin && `${s.spieldauerMin}${s.spieldauerMax && s.spieldauerMax !== s.spieldauerMin ? `–${s.spieldauerMax}` : ''} Min.`,
+                s.alterMin && `Ab ${s.alterMin} Jahren`].filter(Boolean).join(' · ')}</p>}
+          </div>
+          {s.beschreibung && <p class="pp-final-winner__description">{s.beschreibung}</p>}
+        </article>)}
+      </div> : <p class="pp-final-note">Die Gewinnerdarstellung wird erst nach der fachlichen Freigabe des neuen Jahresdatensatzes eingeblendet.</p>}
+    </div>
+  </section>
+
+  <!-- 4: eine Top 10 plus Vorjahre – weiß -->
+  <section class="pp-final-band pp-final-band--white" aria-label="Top 10 und Vorjahre">
+    <div class="pp-final-shell pp-final-ranking" id="top10">
+      <h2>{aktuell ? mitJahr(t.ranglistenTitel,aktuell.jahr) : 'Top 10'}</h2>
+      {aktuell ? <>
+        <p class="pp-final-note">Spiele mit mindestens 10 gültigen Bewertungen. Maßgeblich sind die ungerundeten Durchschnittswerte.</p>
+        <div class="pp-final-podium" aria-label="Die drei bestplatzierten Spiele">
+          {aktuell.top3.map((s: any) => <article class="pp-final-podium__card">
+            <strong>{s.rang}. Platz</strong>
+            {s.coverUrl ? <img src={s.coverUrl} alt={`Spielcover: ${s.titel}`} loading="lazy" width="110" height="110" />
+              : <div class="pp-final-cover-placeholder" role="img" aria-label={`Kein Cover vorhanden: ${s.titel}`}>Cover folgt</div>}
+            <h3>{s.titel}</h3>
+            <span>{s.anzahlBewertungen} Bewertungen</span>
+            <strong>Ø {dezimal(s.mittelwert)}</strong>
+          </article>)}
+        </div>
+        {aktuell.top10.some((s: any) => s.rang > 3) && <div class="pp-final-ranking__table-wrap" role="region" aria-label="Ranglistentabelle" tabindex="0">
+          <table class="pp-final-ranking__table">
+            <thead><tr><th scope="col">Rang</th><th scope="col">Spiel</th><th scope="col"><abbr title="Anzahl Bewertungen">Anzahl</abbr></th><th scope="col">Ø</th></tr></thead>
+            <tbody>{aktuell.top10.filter((s: any) => s.rang > 3).map((s: any) => <tr>
+              <td>{s.rang}</td><th scope="row">{s.titel}</th><td>{s.anzahlBewertungen}</td><td>{dezimal(s.mittelwert)}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>}
+      </> : <p>Die finale Rangliste wird nach der Auswertung und Freigabe der vollständigen Einzelbewertungen angezeigt.</p>}
+      {archiv.length > 0 && <div class="pp-final-archive" id="fruehere-ergebnisse">
+        <h3>{t.fruehereTitel}</h3>
+        {archiv.map((jahr: any) => <details class="pp-final-archive__year">
+          <summary>{jahr.jahr} – Top 3</summary>
+          <ol>{jahr.top3.map((s: any) => <li><span>{s.rang}. Platz: {s.titel}</span><span>{s.anzahlBewertungen} Bewertungen · Ø {dezimal(s.mittelwert)}</span></li>)}</ol>
+        </details>)}
+      </div>}
+    </div>
+  </section>
+
+  <!-- 5: FAQ – letzter Inhaltsabschnitt -->
+  <section class="pp-final-band pp-final-band--blue" aria-label="Bewertungsmethodik">
+    <div class="pp-final-shell pp-final-faq" id="methodik">
+      <h2>{t.faqTitel}</h2>
+      {t.faq.map((eintrag: any) => <details class="pp-final-faq__item">
+        <summary>{eintrag.frage}</summary>
+        <p>{eintrag.antwort}</p>
+      </details>)}
+    </div>
+  </section>
+</div>

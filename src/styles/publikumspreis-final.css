@@ -1,0 +1,62 @@
+/* Publikumspreis 2.0 – neue Seite; vollständig gekapselte Selektoren. */
+.pp-final-page{--pp-blue:#95d5ef;--pp-white:#fff;--pp-ink:#20242b;--pp-muted:#46535d;--pp-border:#c9dbe5;--pp-dark:#216c91;color:var(--pp-ink);overflow-wrap:break-word}
+.pp-final-page *, .pp-final-page *::before,.pp-final-page *::after{box-sizing:border-box}
+.pp-final-page [hidden]{display:none!important}
+.pp-final-page .pp-final-band{padding-block:clamp(2.4rem,5vw,4.1rem)}
+.pp-final-page .pp-final-band--blue{background:var(--pp-blue)}
+.pp-final-page .pp-final-band--white{background:var(--pp-white)}
+.pp-final-page .pp-final-shell{width:min(calc(100% - 64px),1160px);margin-inline:auto;min-width:0}
+.pp-final-page :is(h1,h2,h3){overflow-wrap:break-word}
+.pp-final-page :is(h1,h2){margin-block:0 1.15rem}
+.pp-final-page .pp-final-hero{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:clamp(1.3rem,4vw,3rem);align-items:center}
+.pp-final-page .pp-final-hero__image{width:100%;height:auto;object-fit:contain;display:block}
+.pp-final-page .pp-final-hero h1{font-size:clamp(1.7rem,3.8vw,3rem)}
+.pp-final-page .pp-final-hero p{margin-bottom:.8rem}
+.pp-final-page .pp-final-button{display:inline-block;margin-top:.7rem;padding:.8rem 1.4rem;background:#20242b;color:#fff;text-decoration:none;font-weight:700;border-radius:99px;text-align:center}
+.pp-final-page .pp-final-button:hover{background:#404752}
+.pp-final-page :is(a,button,summary):focus-visible{outline:3px solid #154f76;outline-offset:3px}
+.pp-final-page .pp-final-note{color:var(--pp-muted)}
+.pp-final-page .pp-final-stats__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,3vw,4rem);max-width:850px}
+.pp-final-page .pp-final-stats__grid>div{display:grid;align-content:start;gap:.3rem}
+.pp-final-page .pp-final-stats__grid strong{font-size:clamp(2rem,4vw,3.1rem);line-height:1.15;color:var(--pp-dark);font-variant-numeric:tabular-nums}
+.pp-final-page .pp-final-stats__grid span{font-size:.98rem}
+.pp-final-page .pp-final-winners__list{display:grid;gap:1.2rem}
+.pp-final-page .pp-final-winner{display:grid;grid-template-columns:minmax(110px,210px) minmax(0,1fr);align-items:start;gap:clamp(1rem,3vw,2rem);background:#fff;border:1px solid var(--pp-border);border-radius:10px;padding:clamp(1rem,2.4vw,2rem);min-width:0}
+.pp-final-page .pp-final-winner__cover,.pp-final-page .pp-final-winner>.pp-final-cover-placeholder{width:100%;max-width:210px;aspect-ratio:1/1;object-fit:contain;border:1px solid var(--pp-border);border-radius:6px;background:#fff}
+.pp-final-page .pp-final-winner__content{min-width:0}
+.pp-final-page .pp-final-winner__content h3{font-size:clamp(1.35rem,2.2vw,2rem);margin:0 0 .7rem}
+.pp-final-page .pp-final-winner__score{font-size:clamp(1.7rem,3vw,2.2rem);font-weight:750;color:#165c7e;line-height:1.18;margin-bottom:.6rem;font-variant-numeric:tabular-nums}
+.pp-final-page .pp-final-winner__score small{font-size:.8rem;font-weight:500;white-space:nowrap}
+.pp-final-page .pp-final-winner__meta{color:var(--pp-muted);font-size:.92rem;margin-bottom:.45rem}
+.pp-final-page .pp-final-winner__description{grid-column:1/-1;border-top:1px solid var(--pp-border);padding-top:1rem;margin:0;line-height:1.7}
+.pp-final-page .pp-final-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.45rem 0 1.8rem;align-items:stretch}
+.pp-final-page .pp-final-podium__card{background:#f0f7fb;padding:1.15rem;border:1px solid #cbdde7;border-radius:8px;display:grid;justify-items:center;align-content:start;text-align:center;gap:.5rem;min-width:0}
+.pp-final-page .pp-final-podium__card>strong:first-child{color:#1e607f}
+.pp-final-page .pp-final-podium__card img,.pp-final-page .pp-final-podium__card .pp-final-cover-placeholder{width:min(150px,100%);height:auto;aspect-ratio:1/1;object-fit:contain;background:#fff}
+.pp-final-page .pp-final-podium__card h3{font-size:1.1rem;margin:0;overflow-wrap:anywhere}
+.pp-final-page .pp-final-podium__card>span{font-size:.9rem}
+.pp-final-page .pp-final-podium__card>strong:last-child{font-variant-numeric:tabular-nums}
+.pp-final-page .pp-final-cover-placeholder{display:grid;place-items:center;min-height:110px;border:1px dashed #839ca8;border-radius:5px;padding:.7rem;color:#596770;text-align:center;font-size:.85rem}
+.pp-final-page .pp-final-ranking__table-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.pp-final-page .pp-final-ranking__table{border-collapse:collapse;width:100%;font-size:.92rem}
+.pp-final-page .pp-final-ranking__table th,.pp-final-page .pp-final-ranking__table td{padding:.75rem .6rem;border-bottom:1px solid var(--pp-border);text-align:left;vertical-align:top}
+.pp-final-page .pp-final-ranking__table tbody th{font-weight:600;overflow-wrap:anywhere}
+.pp-final-page .pp-final-ranking__table tr>:first-child,.pp-final-page .pp-final-ranking__table tr>:nth-child(3),.pp-final-page .pp-final-ranking__table tr>:nth-child(4){white-space:nowrap;overflow-wrap:normal}
+.pp-final-page .pp-final-ranking__table tr>:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+.pp-final-page .pp-final-ranking__table thead th{color:#1b5b79;text-transform:uppercase;font-size:.77rem}
+.pp-final-page .pp-final-archive{margin-top:2.5rem;padding-top:1.5rem;border-top:2px solid #d3e2e9}
+.pp-final-page .pp-final-archive h3{margin:0 0 1rem}
+.pp-final-page .pp-final-archive__year{background:#f0f7fb;border:1px solid var(--pp-border);border-radius:7px;padding:1rem;margin:.5rem 0}
+.pp-final-page .pp-final-archive__year summary{cursor:pointer;font-weight:700}
+.pp-final-page .pp-final-archive__year ol{list-style:none;padding:0;margin:1rem 0 0}
+.pp-final-page .pp-final-archive__year li{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-bottom:1px solid var(--pp-border)}
+.pp-final-page .pp-final-archive__year li:last-child{border:0}
+.pp-final-page .pp-final-archive__year li span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pp-final-page .pp-final-faq{max-width:960px}
+.pp-final-page .pp-final-faq__item{background:#fff;border:1px solid var(--pp-border);border-radius:7px;margin-bottom:.65rem;padding:1rem}
+.pp-final-page .pp-final-faq__item summary{font-weight:700;cursor:pointer}
+.pp-final-page .pp-final-faq__item p{margin:.8rem 0 0;line-height:1.65}
+@media(max-width:900px){.pp-final-page .pp-final-hero{grid-template-columns:1fr}.pp-final-page .pp-final-hero__image{max-width:330px}}
+@media(max-width:580px){.pp-final-page .pp-final-shell{width:min(calc(100% - 36px),1160px)}.pp-final-page .pp-final-band{padding-block:2.2rem}.pp-final-page .pp-final-hero__image{max-width:260px}.pp-final-page .pp-final-stats__grid{gap:1rem}.pp-final-page .pp-final-winner{grid-template-columns:minmax(85px,30%) minmax(0,1fr);gap:.9rem}.pp-final-page .pp-final-winner__content h3{font-size:1.2rem}.pp-final-page .pp-final-winner__score{font-size:1.6rem}.pp-final-page .pp-final-podium{grid-template-columns:1fr;gap:.65rem}.pp-final-page .pp-final-podium__card{grid-template-columns:72px minmax(0,1fr);grid-template-rows:repeat(4,auto);justify-items:start;text-align:left;gap:.15rem .65rem;padding:.8rem}.pp-final-page .pp-final-podium__card img,.pp-final-page .pp-final-podium__card .pp-final-cover-placeholder{grid-column:1;grid-row:1/5;width:72px;min-height:72px}.pp-final-page .pp-final-podium__card>:not(img):not(.pp-final-cover-placeholder){grid-column:2}.pp-final-page .pp-final-podium__card h3{font-size:.98rem}.pp-final-page .pp-final-ranking__table{font-size:.81rem}.pp-final-page .pp-final-ranking__table th,.pp-final-page .pp-final-ranking__table td{padding:.53rem .3rem}.pp-final-page .pp-final-archive__year li{flex-wrap:wrap;gap:.1rem}.pp-final-page .pp-final-archive__year li span:last-child{text-align:left}}
+@media(max-width:360px){.pp-final-page .pp-final-button{width:100%}.pp-final-page .pp-final-winner{grid-template-columns:1fr}.pp-final-page .pp-final-winner__cover,.pp-final-page .pp-final-winner>.pp-final-cover-placeholder{width:min(190px,100%)}.pp-final-page .pp-final-stats__grid strong{font-size:1.9rem}.pp-final-page .pp-final-ranking__table{font-size:.76rem}.pp-final-page .pp-final-podium__card{grid-template-columns:62px minmax(0,1fr)}.pp-final-page .pp-final-podium__card img,.pp-final-page .pp-final-podium__card .pp-final-cover-placeholder{width:62px;min-height:62px}}
+@media(prefers-reduced-motion:reduce){.pp-final-page *{scroll-behavior:auto!important;transition-duration:.01ms!important}}

@@ -1,0 +1,27 @@
+{
+  "titel": "Der Publikumspreis der Spielonauten Neuss",
+  "heroBild": "/bilder/startseite/Goldener Spielonaut Puplikumspreis.png",
+  "heroBildAlt": "Spielonauten-Publikumspreis",
+  "einleitung": [
+    "Ob Neuerscheinung, Geheimtipp oder zeitloser Klassiker – bei uns zählt das Spielerlebnis. Jedes Jahr zeichnen wir das Brettspiel aus, das bei unseren Spieleveranstaltungen besonders gut angekommen ist.",
+    "Dabei entscheidet keine Jury, sondern ihr – unsere Gäste! Eure Bewertungen bestimmen, welches Spiel am Ende des Jahres ausgezeichnet wird."
+  ],
+  "abstimmungButton": "Zur aktuellen Abstimmung",
+  "statistikTitel": "Das Bewertungsjahr {jahr}",
+  "bewertungenLabel": "Abgegebene Bewertungen",
+  "spieleLabel": "Bewertete Spiele",
+  "gewinnerTitel": "Unser Preisträger {jahr}",
+  "ranglistenTitel": "Top 10 – {jahr}",
+  "fruehereTitel": "Frühere Ergebnisse",
+  "faqTitel": "So vergeben wir unseren Publikumspreis",
+  "faq": [
+    {"frage":"Wer darf Spiele bewerten?","antwort":"Alle Gäste unserer Spieleveranstaltungen können die dort gespielten Brett- und Kartenspiele bewerten."},
+    {"frage":"Welche Spiele können bewertet werden?","antwort":"Alle bei unseren Veranstaltungen gespielten Brett- und Kartenspiele können unabhängig von ihrem Erscheinungsjahr bewertet werden."},
+    {"frage":"Wie wird bewertet?","antwort":"Nach jeder gespielten Partie kann eine Bewertung als ganze Zahl von 1 bis 5 abgegeben werden. Ein Spiel kann mehrfach von derselben Person bewertet werden."},
+    {"frage":"Wie viele Bewertungen benötigt ein Spiel?","antwort":"Ein Spiel muss im Bewertungsjahr mindestens zehn gültige Bewertungen erhalten haben, um in die Rangliste aufgenommen zu werden."},
+    {"frage":"Wie berechnen wir die Top 10?","antwort":"Für jedes Spiel wird der arithmetische Mittelwert berechnet. Für die Rangfolge ist der ungerundete Durchschnitt maßgeblich; angezeigt werden zwei Nachkommastellen."},
+    {"frage":"Was passiert bei Gleichstand?","antwort":"Bei identischem Durchschnitt liegt das Spiel mit mehr Bewertungen vorn. Bei zusätzlicher Gleichheit der Bewertungsanzahl teilen sich die Spiele einen Rang. Auch mehrere Erstplatzierte sind dann möglich."},
+    {"frage":"Wann wird der Publikumspreis vergeben?","antwort":"Die Vergabe erfolgt jährlich nach Abschluss und Prüfung des Bewertungsjahres. Das neue Ergebnisjahr erscheint erst nach ausdrücklicher Freigabe."},
+    {"frage":"Wie werden die Bewertungsdaten aufbereitet?","antwort":"Vor der Berechnung werden die Schreibweisen der Spielnamen vereinheitlicht und ungültige Einträge geprüft. Die Website veröffentlicht nur die freigegebenen zusammengefassten Ergebnisse, keine Einzelbewertungen."}
+  ]
+}

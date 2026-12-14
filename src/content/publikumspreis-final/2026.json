@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "2.0",
+  "jahr": 2026,
+  "status": "entwurf",
+  "datenquelle": "aggregierte-freigabedaten",
+  "statistik": {
+    "abgegebeneBewertungen": 888,
+    "auswertbareBewertungen": 887,
+    "bewerteteSpiele": 223
+  },
+  "spiele": [
+    {
+      "id": "bomb-busters",
+      "titel": "Bomb Busters",
+      "anzahlBewertungen": 21,
+      "bewertungssumme": 93,
+      "cover": "/bilder/publikumspreis/spiele/BomBBusters.png",
+      "autor": "Hisashi Hayashi",
+      "verlag": "Pegasus Spiele",
+      "erscheinungsjahr": 2024,
+      "spielerMin": 2,
+      "spielerMax": 5,
+      "spieldauerMin": 30,
+      "spieldauerMax": 30,
+      "alterMin": 10,
+      "beschreibung": "Gemeinsam kombinieren, Hinweise richtig deuten und im entscheidenden Moment das richtige Kabel durchtrennen: In Bomb Busters stellt ihr euch als Team immer anspruchsvolleren Missionen. Das kooperative Deduktionsspiel verbindet logisches Denken mit Spannung und Teamarbeit."
+    },
+    {
+      "id": "moon-colony-bloodbath",
+      "titel": "Moon Colony Bloodbath",
+      "anzahlBewertungen": 20,
+      "bewertungssumme": 87,
+      "cover": "/bilder/publikumspreis/spiele/Moon Colony Bloodbath.jpg"
+    },
+    {
+      "id": "das-politische-talent",
+      "titel": "Das politische Talent",
+      "anzahlBewertungen": 13,
+      "bewertungssumme": 56,
+      "cover": "/bilder/publikumspreis/spiele/Das politische Talent.png"
+    },
+    {
+      "id": "got-five",
+      "titel": "Got Five!",
+      "anzahlBewertungen": 17,
+      "bewertungssumme": 72
+    },
+    {
+      "id": "jungo",
+      "titel": "Jungo",
+      "anzahlBewertungen": 16,
+      "bewertungssumme": 67
+    },
+    {
+      "id": "toy-battle",
+      "titel": "Toy Battle",
+      "anzahlBewertungen": 13,
+      "bewertungssumme": 54
+    },
+    {
+      "id": "boss-fighters-qr",
+      "titel": "Boss Fighters QR",
+      "anzahlBewertungen": 15,
+      "bewertungssumme": 62
+    },
+    {
+      "id": "rebirth",
+      "titel": "Rebirth",
+      "anzahlBewertungen": 18,
+      "bewertungssumme": 74
+    },
+    {
+      "id": "die-groe-reise",
+      "titel": "Die große Reise",
+      "anzahlBewertungen": 10,
+      "bewertungssumme": 41
+    },
+    {
+      "id": "artengarten",
+      "titel": "Artengarten",
+      "anzahlBewertungen": 12,
+      "bewertungssumme": 49
+    }
+  ]
+}
