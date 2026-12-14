@@ -1075,3 +1075,218 @@ content:
     - name: beschreibung
       label: Kurzbeschreibung (nur Siegerporträts)
       type: text
+- name: publikumspreis-final-texte
+  label: Publikumspreis 2.0 – Texte und FAQ (Entwurf)
+  type: file
+  path: src/content/publikumspreis-final/texte.json
+  format: json
+  operations:
+    delete: false
+  fields:
+    - name: titel
+      label: Hauptüberschrift
+      type: string
+      required: true
+    - name: heroBild
+      label: Einleitungsfoto
+      type: image
+      options:
+        media: publikumspreishero
+    - name: heroBildAlt
+      label: Bildbeschreibung für Barrierefreiheit
+      type: string
+    - name: einleitung
+      label: Einleitung – Absätze
+      type: text
+      list: true
+    - name: abstimmungButton
+      label: Einziger Abstimmungsbutton – Beschriftung
+      type: string
+      required: true
+    - name: statistikTitel
+      label: Bewertungsjahr – Überschrift
+      type: string
+      required: true
+      description: '{jahr} wird automatisch ersetzt.'
+    - name: bewertungenLabel
+      label: Beschriftung Bewertungen
+      type: string
+    - name: spieleLabel
+      label: Beschriftung unterschiedliche Spiele
+      type: string
+    - name: gewinnerTitel
+      label: Preisträger – Überschrift
+      type: string
+      description: '{jahr} wird automatisch ersetzt.'
+    - name: ranglistenTitel
+      label: Top 10 – Überschrift
+      type: string
+      description: '{jahr} wird automatisch ersetzt.'
+    - name: fruehereTitel
+      label: Vorjahre – Überschrift
+      type: string
+    - name: faqTitel
+      label: FAQ – Überschrift
+      type: string
+    - name: faq
+      label: Fragen und Antworten
+      type: object
+      list:
+        collapsible:
+          collapsed: true
+          summary: '{frage}'
+      fields:
+        - name: frage
+          label: Frage
+          type: string
+          required: true
+        - name: antwort
+          label: Antwort
+          type: text
+          required: true
+
+- name: publikumspreis-final-jahre
+  label: Publikumspreis 2.0 – Ergebnisjahre (aus Excel-Import)
+  type: collection
+  path: src/content/publikumspreis-final
+  format: json
+  filename: '{jahr}.json'
+  exclude:
+    - freigaben.json
+    - texte.json
+  operations:
+    create: false
+    rename: false
+    delete: false
+  view:
+    primary: jahr
+    fields:
+      - jahr
+      - status
+      - datenquelle
+    sort:
+      - jahr
+  fields:
+    - name: schemaVersion
+      label: Schema-Version (technisch)
+      type: string
+      readonly: true
+    - name: jahr
+      label: Bewertungsjahr (wird beim Import festgelegt)
+      type: number
+      readonly: true
+    - name: status
+      label: Fachliche Freigabe (gesperrt bis zur Abnahme)
+      type: select
+      readonly: true
+      options:
+        values:
+          - entwurf
+          - freigegeben
+    - name: datenquelle
+      label: Herkunft der Daten
+      type: select
+      readonly: true
+      options:
+        values:
+          - einzelbewertungen-import
+          - aggregierte-freigabedaten
+          - historischer-top3
+    - name: statistik
+      label: Jahresstatistik – automatisch berechnet
+      type: object
+      readonly: true
+      fields:
+        - name: abgegebeneBewertungen
+          label: Eingelesene Bewertungen
+          type: number
+        - name: auswertbareBewertungen
+          label: Gültige Bewertungen
+          type: number
+        - name: bewerteteSpiele
+          label: Unterschiedliche Spiele
+          type: number
+    - name: spiele
+      label: Top-10-Spiele – Bilder und Spieldaten pflegen (Zahlen geschützt)
+      type: object
+      list:
+        collapsible:
+          collapsed: true
+          summary: '{titel}'
+      fields:
+        - name: id
+          label: Technische Spielkennung
+          type: string
+          readonly: true
+        - name: titel
+          label: Spielname
+          type: string
+          required: true
+        - name: anzahlBewertungen
+          label: Anzahl Bewertungen (berechnet)
+          type: number
+          readonly: true
+        - name: bewertungssumme
+          label: Punktesumme (berechnet)
+          type: number
+          readonly: true
+        - name: cover
+          label: Spielcover
+          type: image
+          options:
+            media: publikumspreiscover
+        - name: autor
+          label: Autorin/Autor
+          type: string
+        - name: verlag
+          label: Verlag
+          type: string
+        - name: erscheinungsjahr
+          label: Erscheinungsjahr
+          type: number
+        - name: spielerMin
+          label: Spielende – Minimum
+          type: number
+        - name: spielerMax
+          label: Spielende – Maximum
+          type: number
+        - name: spieldauerMin
+          label: Spieldauer – Minimum (Min.)
+          type: number
+        - name: spieldauerMax
+          label: Spieldauer – Maximum (Min.)
+          type: number
+        - name: alterMin
+          label: Mindestalter
+          type: number
+        - name: beschreibung
+          label: Beschreibung (besonders für den Preisträger)
+          type: text
+
+- name: publikumspreis-final-freigaben
+  label: Publikumspreis 2.0 – Abstimmung und Freigaben
+  type: file
+  path: src/content/publikumspreis-final/freigaben.json
+  format: json
+  operations:
+    delete: false
+  fields:
+    - name: schemaVersion
+      label: Schema-Version
+      type: string
+      readonly: true
+    - name: aktuellesBewertungsjahr
+      label: Laufendes Abstimmungsjahr
+      type: number
+      required: true
+    - name: umfrageLink
+      label: Link zur laufenden Abstimmung (HTTPS)
+      type: string
+      required: true
+      pattern: ^https://.+
+    - name: veroeffentlichteJahre
+      label: Veröffentlichungsliste – geschützt
+      type: number
+      list: true
+      readonly: true
+      description: Nur nach ausdrücklicher Aktivierungsfreigabe über GitHub ändern.
