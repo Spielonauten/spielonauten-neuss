@@ -6,14 +6,14 @@
   "statistik": {
     "abgegebeneBewertungen": 896,
     "auswertbareBewertungen": 896,
-    "bewerteteSpiele": 225
+    "bewerteteSpiele": 284
   },
   "spiele": [
     {
       "id": "bomb-busters",
       "titel": "Bomb Busters",
-      "anzahlBewertungen": 21,
-      "bewertungssumme": 93
+      "anzahlBewertungen": 15,
+      "bewertungssumme": 71
     },
     {
       "id": "moon-colony-bloodbath",
@@ -22,34 +22,22 @@
       "bewertungssumme": 87
     },
     {
-      "id": "got-five",
-      "titel": "Got Five!",
-      "anzahlBewertungen": 19,
-      "bewertungssumme": 82
-    },
-    {
       "id": "das-politische-talent",
       "titel": "Das politische Talent",
       "anzahlBewertungen": 13,
       "bewertungssumme": 56
     },
     {
+      "id": "got-five",
+      "titel": "Got Five",
+      "anzahlBewertungen": 12,
+      "bewertungssumme": 51
+    },
+    {
       "id": "jungo",
       "titel": "Jungo",
       "anzahlBewertungen": 16,
       "bewertungssumme": 67
-    },
-    {
-      "id": "toy-battle",
-      "titel": "Toy Battle",
-      "anzahlBewertungen": 13,
-      "bewertungssumme": 54
-    },
-    {
-      "id": "boss-fighters-qr",
-      "titel": "Boss Fighters QR",
-      "anzahlBewertungen": 15,
-      "bewertungssumme": 62
     },
     {
       "id": "rebirth",
@@ -68,6 +56,18 @@
       "titel": "Artengarten",
       "anzahlBewertungen": 12,
       "bewertungssumme": 49
+    },
+    {
+      "id": "toy-battle",
+      "titel": "Toy Battle",
+      "anzahlBewertungen": 12,
+      "bewertungssumme": 49
+    },
+    {
+      "id": "parks",
+      "titel": "Parks",
+      "anzahlBewertungen": 13,
+      "bewertungssumme": 53
     }
   ]
 }
