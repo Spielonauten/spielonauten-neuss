@@ -1,4 +1,3 @@
-
 name: Spielonauten-Website veröffentlichen
 
 on:
@@ -32,6 +31,9 @@ jobs:
 
       - name: Publikumspreis V2 - Daten und Tests pruefen
         run: node --test tests/publikumspreis-v2.test.mjs
+
+      - name: Publikumspreis 2.0 - neue Fachtests und Jahresimport
+        run: node --test tests/publikumspreis-final.test.mjs tests/publikumspreis-jahresimport.test.mjs
 
       - name: Astro-Website bauen
         run: npm run build

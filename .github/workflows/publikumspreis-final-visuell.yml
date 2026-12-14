@@ -25,6 +25,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Neue V2-Fachtests
         run: node --test tests/publikumspreis-final.test.mjs
+      - name: Jahresimport, GitHub-Uebernahme und Sperren testen (ohne echten API-Write)
+        run: node --test tests/publikumspreis-jahresimport.test.mjs
       - name: Isolierte Astro-Testseiten bauen (nur Runner)
         run: node tests/publikumspreis-final-integration.mjs
       - name: Browser und Responsive-Screenshots prüfen (nur Runner)
