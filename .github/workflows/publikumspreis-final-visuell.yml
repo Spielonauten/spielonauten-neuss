@@ -1,0 +1,39 @@
+name: Publikumspreis 2.0 – neuer Aufbau (isolierte Abnahme)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+      - name: Node.js 24 einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Abhängigkeiten installieren
+        run: npm install --no-audit --no-fund
+      - name: Browser für isolierte Screenshots bereitstellen
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Neue V2-Fachtests
+        run: node --test tests/publikumspreis-final.test.mjs
+      - name: Isolierte Astro-Testseiten bauen (nur Runner)
+        run: node tests/publikumspreis-final-integration.mjs
+      - name: Browser und Responsive-Screenshots prüfen (nur Runner)
+        run: node tests/publikumspreis-final-visual.mjs
+      - name: Prüfbilder bereitstellen – kein Pages-Deploy
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: publikumspreis-final-abnahme-bilder
+          path: pp-final-pruefbilder/
+          if-no-files-found: warn
+          retention-days: 7
