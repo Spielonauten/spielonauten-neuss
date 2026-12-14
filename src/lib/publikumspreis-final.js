@@ -1,7 +1,7 @@
 /**
  * Publikumspreis 2.0 – neue, ausschließlich auf EINEN Preis ausgerichtete Auswertung.
  * Diese Datei ist frei von Browser-/Astro-APIs und kann direkt mit node --test geprüft werden.
- * Die alte V1-Berechnung in src/lib/publikumspreis.js wird nicht angerührt.
+ * Die aktive Ergebnisberechnung wird ausschließlich von der aktuellen V2 genutzt.
  */
 export const MINDESTBEWERTUNGEN = 10;
 export const SKALA_MIN = 1;

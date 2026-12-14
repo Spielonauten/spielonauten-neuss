@@ -1,13 +1,18 @@
-# Jahresimport 2.1 – lokale Oberfläche mit direkter GitHub-Übernahme
+# Publikumspreis – Jahresimport mit lokalem HTML und Pages CMS
 
-Öffne **`publikumspreis-import.html`** lokal im aktuellen Firefox oder Chrome/Edge. Alle drei Dateien `publikumspreis-import.html`, `publikumspreis-import.js` und `publikumspreis-github.js` müssen im **selben Ordner** liegen. Keine Installation oder Hosting dieser Seite erforderlich.
+## Jährlicher Ablauf
 
-Der Import liest ausschließlich `.xlsx` mit einem Blatt namens `Bewertungen`, den Überschriften `Spielname` und `Bewertung` in A1/B1 und Einzelbewertungen von 1–5 ab Zeile 2. Der Import verlangt zehn oder mehr gültige Bewertungen für jedes Ranglistenspiel. Ungültige Zeilen und mögliche Schreibvarianten stoppen die Auswertung; fehlerhafte Einzelbewertungen werden nicht stillschweigend entfernt.
+1. Die **eigenständige HTML-Datei** `publikumspreis-import.html` öffnen, die du auf deinem Computer gespeichert hast. Sie muss nicht auf GitHub liegen und funktioniert ohne GitHub-Token.
+2. Jahr angeben und die Excel-Datei (`.xlsx`) auswählen. Sie benötigt das Tabellenblatt **Bewertungen** mit den Spalten **Spielname** und **Bewertung** (A/B, Überschriften in Zeile 1). Die Bewertungen müssen ganze Zahlen von 1 bis 5 sein.
+3. Hinweise auf mögliche Doppel-Schreibweisen prüfen und gegebenenfalls in Excel vereinheitlichen. Die resultierende Datei als `JJJJ.json` herunterladen (etwa `2027.json`).
+4. [Pages CMS](https://app.pagescms.org/) öffnen und die JSON unter **Publikumspreis – Jahresdatei hochladen** hochladen.
+5. GitHub Actions führt die Fachprüfung und den Website-Build aus. Bei Erfolg werden die aggregierten Jahresdaten automatisch nach `src/content/publikumspreis-final/JJJJ.json` übernommen, bestehende Cover und Beschreibungen soweit vorhanden erhalten und das Ergebnis veröffentlicht. Die Datei verschwindet aus dem CMS-Eingangsordner.
+6. Den GitHub-Actions-Lauf und die öffentliche Publikumspreis-Seite kontrollieren.
 
-Eine neue Jahresdatei wird ohne manuelles Kopieren von JSON nach GitHub als `src/content/publikumspreis-final/YYYY.json` geschrieben. Jahrgangsauswahl und Datei passieren in der lokalen App. Auch bei einer Aktualisierung bleiben vorhandene Cover und Spieldaten erhalten. Das CMS erkennt die neue Datei in seiner bestehenden `Ergebnisjahre`-Sammlung. **Das Werkzeug ist keine Erweiterung innerhalb der gehosteten Pages-CMS-Oberfläche.**
+## Wichtig
 
-Für die Übernahme wird ein auf das Repository beschränkter GitHub Fine-grained Personal Access Token benötigt (`Contents: Read and write`). Das Werkzeug verwendet ihn nur für API-Aufrufe und speichert ihn nicht. Nach erfolgreicher Übernahme wird das Eingabefeld geleert. Niemals den Token in Chat, Screenshots oder GitHub-Commits veröffentlichen.
-
-Die GitHub-Prüfung liest vor jedem Schreiben die Veröffentlichungsliste und den vorhandenen Jahrgang. Bereits veröffentlichte Jahre sind gesperrt. Zwischenzeitliche Änderungen an der Konfiguration oder am Jahrgang sperren die Übernahme ebenfalls. Das neue Ergebnis bleibt **immer** `entwurf`, und der Import ändert weder die Veröffentlichungsliste noch die öffentliche Website.
-
-Nach dem Import bei [Pages CMS](https://app.pagescms.org/) redaktionelle Angaben pflegen und danach die fachliche Freigabe und Veröffentlichung getrennt durchführen.
+- **Nur die JSON-Datei hochladen**, keine Excel-Einzelbewertungen.
+- Das vom lokalen Werkzeug erzeugte JSON hat `schemaVersion: "2.0"` und `status: "entwurf"`.
+- Eine Ranglistenplatzierung setzt mindestens **10 Bewertungen** voraus. Die Dublettenprüfung meldet auffällige Schreibvarianten, kann aber keine vollständige inhaltliche Namensprüfung ersetzen.
+- Eine direkte GitHub-API-Übernahme oder ein persönlicher Token ist **nicht erforderlich**.
+- Die im Repository noch vorhandene ältere Importbibliothek `tools/publikumspreis-import.js` dient ausschließlich als fachliche Testbasis. Das aktuelle lokale Ein-Datei-Werkzeug ist unabhängig davon.
