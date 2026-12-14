@@ -1,59 +1,117 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spielonauten – Lokale Jahresauswertung</title>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>Spielonauten · Publikumspreis · Jahresimport</title>
 <style>
-:root {font:16px/1.5 system-ui,Arial,sans-serif;color:#20242b;background:#eef7fb}*{box-sizing:border-box}
-main{max-width:880px;margin:2.4rem auto;background:white;border-radius:12px;padding:clamp(1rem,3vw,2rem);box-shadow:0 6px 24px #18466120}
-h1{font-size:clamp(1.6rem,4vw,2.2rem);margin:.1rem 0}p{margin:.5rem 0 1.1rem}
-label{display:block;font-weight:700;margin-bottom:.3rem}input,button{font:inherit}input{width:100%;padding:.7rem;border:1px solid #718999;border-radius:6px}
-form{display:grid;grid-template-columns:150px 1fr;gap:1rem;margin:1.6rem 0}button{padding:.75rem 1rem;background:#216c91;border:0;color:white;border-radius:7px;cursor:pointer;font-weight:700}
-button:disabled{opacity:.55;cursor:not-allowed}.actions{display:flex;flex-wrap:wrap;gap:.7rem}
-.note{background:#e5f3f9;padding:.9rem 1rem;border-radius:6px}#meldung{white-space:pre-wrap}
-.error{border:2px solid #b64237;background:#fff2f0;padding:1rem;border-radius:6px}table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{border-bottom:1px solid #d5e0e5;padding:.48rem;text-align:left}td:nth-child(n+3),th:nth-child(n+3){text-align:right;white-space:nowrap}tr:last-child td{border-bottom:0}abbr{text-decoration:none}
-footer{margin-top:2rem;color:#47545c;font-size:.85rem}
-@media(max-width:580px){form{grid-template-columns:1fr}main{margin:0;border-radius:0}}
-</style><script src="publikumspreis-import.js" defer></script></head><body>
-<main><h1>Publikumspreis – Jahresimport</h1>
-<p>Diese Datei läuft <strong>ausschließlich lokal im Browser</strong>. Die Einzelbewertungen werden nicht an einen Server und nicht an GitHub übertragen.</p>
-<div class="note"><strong>Excel-Format:</strong> Genau ein Blatt <code>Bewertungen</code>; Zeile 1: <code>Spielname</code> und <code>Bewertung</code>; ab Zeile 2: je eine ganze Bewertung von 1 bis 5. Für die Rangliste sind mindestens 10 Bewertungen je Spiel erforderlich.</div>
-<form id="eingabe"><div><label for="jahr">Bewertungsjahr</label><input id="jahr" type="number" min="1945" max="2500" value="2026" required></div>
-<div><label for="datei">Excel-Datei (.xlsx)</label><input id="datei" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required></div>
-<div style="grid-column:1/-1"><button type="submit" id="auswerten">Datei lokal auswerten</button></div></form>
-<div id="meldung" role="status" aria-live="polite"></div>
-<section id="ergebnis" hidden><h2>Vorschau der Ergebnisse</h2><p id="zusammenfassung"></p><div style="overflow-x:auto"><table><thead><tr><th>Rang</th><th>Spiel</th><th><abbr title="Bewertungen">Anzahl</abbr></th><th>Ø</th></tr></thead><tbody id="rangliste"></tbody></table></div>
-<p class="note"><strong>Wichtig:</strong> Der Download enthält nur aggregierte Ergebnisse. Er wird mit Status <code>entwurf</code> erzeugt. Die Veröffentlichung benötigt später eine separate fachliche Freigabe und die Eintragung des Jahres in <code>freigaben.json</code>.</p>
-<div class="actions"><button id="download" type="button">Aggregierte Jahres-JSON herunterladen</button><button type="button" id="kopieren">JSON kopieren</button></div></section>
-<footer>Keine Cloud-Anbindung · Keine externen Skripte · Keine Einzelbewertungen im Ergebnis · V1-Webseite bleibt durch dieses Werkzeug unverändert.</footer></main>
+:root{color-scheme:light;font:16px/1.53 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:#20242b;background:#eef5f9}*{box-sizing:border-box}body{margin:0}header{background:#216c91;color:white;padding:2.1rem max(1.2rem,calc((100vw - 1060px)/2));}header h1{margin:.2rem 0;font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.2}header p{max-width:760px;margin:.45rem 0}main{max-width:1060px;margin:1.6rem auto 3rem;padding:0 1.1rem}article{background:white;border:1px solid #d4e4ed;border-radius:12px;padding:clamp(1.2rem,2.6vw,2rem);margin-bottom:1.1rem;box-shadow:0 2px 6px #123c5514}h2{font-size:1.32rem;margin:0 0 .45rem}h3{font-size:1.08rem;margin:.5rem 0}p{margin:.45rem 0 1rem}small,.muted{color:#4b606d}label{display:block;font-weight:650;margin-bottom:.3rem}input[type=number],input[type=file],input[type=password]{width:100%;padding:.75rem;border:1px solid #849ca8;border-radius:6px;background:#fff;color:#20242b;font:inherit}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #154f76;outline-offset:3px}input[type=checkbox]{width:19px;height:19px;flex-shrink:0}button{border:0;border-radius:8px;padding:.78rem 1.1rem;background:#216c91;color:white;font:650 1rem system-ui;cursor:pointer}button.secondary{color:#216c91;background:#e1f1f8;border:1px solid #aed2e3}button:disabled{opacity:.5;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(.92)}.grid{display:grid;grid-template-columns:160px 1fr;gap:1rem}.buttons{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1rem}.hint{padding:1rem;border-radius:8px;background:#edf6fb;border:1px solid #cee2eb}.alert{padding:.8rem 1rem;border:1px solid #bc463d;background:#fff3f1;border-radius:8px;white-space:pre-wrap;margin:1rem 0}.ok{padding:.85rem 1rem;border:1px solid #509264;background:#f1fff5;border-radius:8px;white-space:pre-wrap;margin:1rem 0}.notice{padding:.8rem 1rem;border-left:4px solid #d6a53a;background:#fffaf0;margin:1rem 0}.status{white-space:pre-wrap}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.75rem 0}.metric{padding:1rem;background:#eef6fa;border-radius:8px}.metric strong{display:block;font-size:1.7rem;color:#145c7b;line-height:1.15}.metric span{font-size:.87rem}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.95rem}th,td{border-bottom:1px solid #d9e3eb;padding:.65rem .5rem;text-align:left}th:nth-child(n+3),td:nth-child(n+3){text-align:right;white-space:nowrap}th:first-child,td:first-child{white-space:nowrap}a{color:#125d82;font-weight:600;overflow-wrap:anywhere}.privacy{font-size:.87rem}.check{display:flex;gap:.65rem;align-items:flex-start;margin:.85rem 0}.token-panel{padding:.9rem 1rem;background:#f7fafb;border:1px solid #d5e0e5;border-radius:8px}.progress{font-size:.9rem;color:#1b5b79}footer{margin-top:1rem;padding:0 .25rem;font-size:.82rem;color:#46535d}[hidden]{display:none!important}@media(max-width:600px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.metric strong{font-size:1.4rem}main{padding:0 .65rem}article{padding:1.1rem}header{padding:1.7rem 1.1rem}}
+</style>
+<script src="publikumspreis-import.js" defer></script>
+<script src="publikumspreis-github.js" defer></script>
+</head><body>
+<header><p>SPIELONAUTEN NEUSS · LOKALES WERKZEUG</p><h1>Publikumspreis – Jahresimport</h1><p>Ein neues Bewertungsjahr aus Excel übernehmen – ohne Einzelbewertungen ins öffentliche Repository hochzuladen.</p></header>
+<main>
+<article><h2>1. Bewertungsjahr und Excel-Datei</h2>
+<p>Eine Tabelle <strong>Bewertungen</strong>, Spalte A <code>Spielname</code>, Spalte B <code>Bewertung</code> (1–5). Die Daten beginnen in Zeile 2.</p>
+<div class="grid"><div><label for="jahr">Bewertungsjahr</label><input id="jahr" type="number" min="1945" max="2500" value="2027" required></div>
+<div><label for="datei">Excel-Datei (.xlsx)</label><input id="datei" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required></div></div>
+<div class="buttons"><button id="auswerten" type="button">Excel lokal prüfen und auswerten</button></div><div id="ausgabe" class="status" role="status" aria-live="polite"></div>
+<div class="hint privacy"><strong>Datenschutz:</strong> Die Excel-Datei wird ausschließlich in diesem Browserfenster eingelesen. In die JSON und nach GitHub gelangen nur zusammengefasste Ergebnisse (Top 10, Anzahl, Punktesumme, Statistik). Der GitHub-Zugriff wird erst in Schritt 3 nach ausdrücklichem Klick hergestellt.</div>
+</article>
+<article id="vorschau" hidden><h2>2. Ergebnisvorschau kontrollieren</h2>
+<div id="kennzahlen" class="metrics"></div>
+<p id="kurzstatus"></p>
+<div class="table-wrap"><table><thead><tr><th>Rang</th><th>Spiel</th><th>Bewertungen</th><th>Ø</th></tr></thead><tbody id="rangliste"></tbody></table></div>
+<div class="notice">Bitte insbesondere unterschiedliche Schreibweisen und die Anzahl der gültigen Bewertungen kontrollieren. Ein Excel-Import ist <strong>keine automatische fachliche Freigabe</strong>.</div>
+<div class="buttons"><button id="json-download" class="secondary" type="button">JSON-Sicherung lokal herunterladen</button></div></article>
+<article id="gitbereich" hidden><h2>3. Entwurf direkt nach GitHub übernehmen</h2>
+<p>Das Werkzeug prüft, ob der Jahresdatensatz schon existiert. Bei vorhandenen Entwürfen bleiben Cover, Autor, Verlag und Beschreibungen erhalten. Anschließend wird die aggregierte Jahresdatei direkt auf <strong>main</strong> gespeichert und automatisch im vorhandenen Pages-CMS-Bereich „Ergebnisjahre“ angezeigt.</p>
+<div class="token-panel"><label for="token">GitHub Fine-grained Personal Access Token</label><input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Token hier nur für diese Sitzung einfügen">
+<p class="privacy">Token ausschließlich für <strong>Spielonauten/spielonauten-neuss</strong> mit Repository-Berechtigung <strong>Contents: Read and write</strong> erstellen. Nicht hier im Chat teilen. Das Werkzeug speichert den Token nicht und sendet ihn nur an <code>api.github.com</code>. Nach erfolgreicher Übernahme wird er aus dem Eingabefeld gelöscht.</p>
+<a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub – Fine-grained Token erstellen</a></div>
+<div class="buttons"><button id="git-pruefen" class="secondary" type="button">Bestehendes Jahr und Freigabe prüfen</button></div><div id="git-status" role="status" aria-live="polite"></div>
+<div id="uebernahme" hidden><div id="git-vergleich" class="hint"></div>
+<label class="check"><input id="bestaetigen" type="checkbox"><span>Ich habe die Jahresergebnisse und das Ziel-Repository geprüft. Ich möchte <strong>nur einen Entwurf</strong> auf <code>main</code> anlegen bzw. aktualisieren. Es findet keine V2-Aktivierung statt.</span></label>
+<div class="buttons"><button id="git-speichern" type="button" disabled>Geprüften Entwurf auf main speichern</button></div></div>
+<div id="erfolg" hidden class="ok"></div></article>
+<footer>Version: Jahresimport 2.1 · Lokale Verarbeitung · GitHub-API nur nach Bestätigung · Bestehende V1 bleibt unverändert. Kein Backend, keine Cloud für Excel-Rohdaten.</footer>
+</main>
 <script>
-document.addEventListener('DOMContentLoaded',()=>{
- const form=document.querySelector('#eingabe');const meldung=document.querySelector('#meldung');const ergebnis=document.querySelector('#ergebnis');const tbody=document.querySelector('#rangliste');
- let letztes=null;
- form.addEventListener('submit',async(event)=>{
-   event.preventDefault();ergebnis.hidden=true;let file=document.querySelector('#datei').files[0];
-   meldung.className='';meldung.textContent='Excel-Datei wird lokal geprüft …';
-   if(!file || !/\.xlsx$/i.test(file.name)){meldung.textContent='Bitte eine .xlsx-Datei auswählen.';return;}
-   if(file.size>20*1024*1024){meldung.textContent='Die Excel-Datei darf höchstens 20 MB groß sein.';return;}
-   try{
-     const rows=await PPImport.leseExcel(await file.arrayBuffer());
-     const r=PPImport.auswerten(document.querySelector('#jahr').value,rows);
-     if(!r.ok){meldung.className='error';meldung.textContent=r.fehler.join('\n')+(r.weitereFehler?`\n… und ${r.weitereFehler} weitere Fehler`:'');return;}
-     letztes=r;const st=r.json.statistik;
-     meldung.textContent='Datei vollständig und fehlerfrei eingelesen. Bitte das Ergebnis fachlich prüfen.';
-     document.querySelector('#zusammenfassung').textContent=`${st.abgegebeneBewertungen} Einzelbewertungen · ${st.bewerteteSpiele} verschiedene Spiele · ${r.berechtigt} Spiele mit mindestens 10 Bewertungen · ${r.rangliste.length} angezeigte Ranglisteneinträge (inkl. Gleichständen).`;
-     tbody.replaceChildren();
-     for(const s of r.rangliste){const row=document.createElement('tr');for(const value of [s.rang,s.name,s.anzahl,(s.summe/s.anzahl).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})]){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}tbody.append(row);}
-     ergebnis.hidden=false;
-   }catch(e){letztes=null;meldung.className='error';meldung.textContent='Import abgebrochen: '+(e?.message||String(e));}
- });
- document.querySelector('#download').addEventListener('click',()=>{
-   if(!letztes)return;const data=JSON.stringify(letztes.json,null,2)+'\n';
-   const url=URL.createObjectURL(new Blob([data],{type:'application/json;charset=utf-8'}));
-   const a=document.createElement('a');a.href=url;a.download=letztes.json.jahr+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
- });
- document.querySelector('#kopieren').addEventListener('click',async()=>{
-   if(!letztes)return;
-   try{await navigator.clipboard.writeText(JSON.stringify(letztes.json,null,2));meldung.textContent='Aggregierte JSON-Daten in die Zwischenablage kopiert.';}
-   catch{meldung.textContent='Kopieren per Browser nicht möglich; bitte die Downloadfunktion verwenden.';}
- });
-});
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const s = {import:null,vorbereitung:null,year:null};
+  const text = (tag,wert) => {const e=document.createElement(tag);e.textContent=String(wert);return e;};
+  const formatiert = n => new Intl.NumberFormat('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+  const setStatus = (id,message,kind) => {$(id).replaceChildren(); if(message){const el=text('div',message);el.className=kind||'notice';$(id).append(el);}};
+  const busy=(id,value)=>{$(id).disabled=!!value;};
+  const invalidiere = () => {s.import=null;s.vorbereitung=null;$('vorschau').hidden=true;$('gitbereich').hidden=true;$('uebernahme').hidden=true;$('erfolg').hidden=true;$('bestaetigen').checked=false;busy('git-speichern',true);setStatus('ausgabe','');};
+  $('jahr').addEventListener('change',invalidiere);
+  $('datei').addEventListener('change',invalidiere);
+  $('bestaetigen').addEventListener('change',()=>busy('git-speichern',!$('bestaetigen').checked));
+  $('auswerten').addEventListener('click',async()=>{
+    invalidiere();const f=$('datei').files?.[0],jahr=Number($('jahr').value);
+    if(!Number.isSafeInteger(jahr)||jahr<1945||jahr>2500)return setStatus('ausgabe','Bitte ein gültiges Bewertungsjahr angeben.','alert');
+    if(!f || !/\.xlsx$/i.test(f.name))return setStatus('ausgabe','Bitte eine Excel-Datei mit der Endung .xlsx auswählen.','alert');
+    if(f.size>20*1024*1024)return setStatus('ausgabe','Excel-Datei ist größer als 20 MB.','alert');
+    busy('auswerten',true);setStatus('ausgabe','Datei wird lokal gelesen und geprüft …','notice');
+    try {
+      const zeilen=await PPImport.leseExcel(await f.arrayBuffer());
+      const r=PPImport.auswerten(jahr,zeilen);
+      if(!r.ok)throw new Error(r.fehler.join('\n')+(r.weitereFehler?`\n… und ${r.weitereFehler} weitere Probleme` : ''));
+      s.import=r;s.year=jahr;
+      const stats=r.json.statistik;
+      $('kennzahlen').replaceChildren();
+      for(const [wert,label] of [[stats.abgegebeneBewertungen,'Gültige Einzelbewertungen'],[stats.bewerteteSpiele,'Unterschiedliche Spielnamen'],[r.berechtigt,'Spiele mit mindestens 10 Bewertungen']]){
+        const box=document.createElement('div');box.className='metric';box.append(text('strong',wert),text('span',label));$('kennzahlen').append(box);
+      }
+      $('kurzstatus').textContent=`${r.rangliste.length} Ranglisteneinträge (bis Rang 10, einschließlich vollständiger Gleichstände).`;
+      $('rangliste').replaceChildren();
+      for(const spiel of r.rangliste){const tr=document.createElement('tr');for(const v of [spiel.rang,spiel.name,spiel.anzahl,formatiert(spiel.summe/spiel.anzahl)])tr.append(text('td',v));$('rangliste').append(tr);}
+      $('vorschau').hidden=false;$('gitbereich').hidden=false;
+      setStatus('ausgabe','Excel wurde vollständig geprüft. Noch keine Daten an GitHub gesendet.','ok');
+    } catch (e) {setStatus('ausgabe',e?.message||String(e),'alert');}
+    finally {busy('auswerten',false);}
+  });
+  $('json-download').addEventListener('click',()=>{
+    if(!s.import)return;const json=JSON.stringify(s.import.json,null,2)+'\n';
+    const url=URL.createObjectURL(new Blob([json],{type:'application/json;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download=s.year+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+  });
+  $('git-pruefen').addEventListener('click',async()=>{
+    s.vorbereitung=null;$('uebernahme').hidden=true;$('erfolg').hidden=true;$('bestaetigen').checked=false;busy('git-speichern',true);
+    if(!s.import)return setStatus('git-status','Erst Excel auswerten.','alert');
+    busy('git-pruefen',true);setStatus('git-status','Bestehenden Jahresdatensatz und Freigaben auf GitHub prüfen …','notice');
+    try {
+      const p=await PPTransfer.vorbereiten(fetch.bind(window),$('token').value,s.import.json);
+      s.vorbereitung=p;
+      const alt=p.existing;
+      $('git-vergleich').replaceChildren();
+      $('git-vergleich').append(text('h3',alt?`Ergebnisjahr ${p.year} existiert bereits als Entwurf.`:`Neues Ergebnisjahr ${p.year} wird angelegt.`));
+      $('git-vergleich').append(text('p',alt?`Bisher: ${alt.statistik?.auswertbareBewertungen??'?'} gültige Bewertungen, ${alt.statistik?.bewerteteSpiele??'?'} Spiele. Neu: ${p.json.statistik.auswertbareBewertungen} gültige Bewertungen, ${p.json.statistik.bewerteteSpiele} Spiele.`:'Das Jahr ist noch nicht vorhanden.'));
+      $('git-vergleich').append(text('p',`Redaktionelle Metadaten von ${p.bearbeiteteSpiele} bisherigen Top-10-Spielen werden erhalten.`));
+      if(p.identisch){
+        setStatus('git-status','Das Ergebnis stimmt bereits mit GitHub überein; kein neuer Commit erforderlich.','ok');
+      } else {
+        $('uebernahme').hidden=false;setStatus('git-status','GitHub-Prüfung abgeschlossen. Bitte Vorschau prüfen und Übernahme ausdrücklich bestätigen.','ok');
+      }
+    } catch(e){setStatus('git-status',e?.message||String(e),'alert');}
+    finally{busy('git-pruefen',false);}
+  });
+  $('git-speichern').addEventListener('click',async()=>{
+    if(!s.vorbereitung||!$('bestaetigen').checked)return;
+    busy('git-speichern',true);setStatus('git-status','GitHub-Daten nochmals auf Änderungen und Freigabestatus prüfen …','notice');
+    try{
+      const r=await PPTransfer.uebernehmen(fetch.bind(window),$('token').value,s.vorbereitung);
+      $('token').value='';$('uebernahme').hidden=true;$('erfolg').hidden=false;$('erfolg').replaceChildren();
+      $('erfolg').append(text('strong',`Jahresdatei ${r.jahr}.json als Entwurf auf main gespeichert.`));
+      for(const [label,url] of [['GitHub-Commit ansehen',r.url],['Jahresdatei ansehen',r.datei],['Pages CMS öffnen','https://app.pagescms.org/']]){
+        const p=document.createElement('p'),a=document.createElement('a');a.href=url;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';p.append(a);$('erfolg').append(p);
+      }
+      setStatus('git-status','GitHub hat den neuen Commit bestätigt. V2 wurde nicht aktiviert.','ok');
+      s.vorbereitung=null;
+    }catch(e){setStatus('git-status',e?.message||String(e),'alert');s.vorbereitung=null;$('uebernahme').hidden=true;$('bestaetigen').checked=false;}
+    finally{busy('git-speichern',true);}
+  });
+})();
 </script></body></html>

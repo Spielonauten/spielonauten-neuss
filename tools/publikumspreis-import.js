@@ -1,5 +1,5 @@
 /*
- * Lokaler XLSX-Import ohne externe Abhängigkeit/Netzwerkanfrage.
+ * Lokaler XLSX-Import ohne externe Abhängigkeit/Netzwerkanfrage beim Lesen.
  * Direkter Gebrauch mit file:// ist beabsichtigt; Daten verlassen den Rechner nicht.
  * Die .xlsx-Formatunterstützung setzt moderne Browser mit DecompressionStream('deflate-raw') voraus.
  */
@@ -110,7 +110,10 @@
         if (['A','B'].includes(col)) werte[col] = String(wert);
       }
       if (nr === 1) { kopfA = werte.A?.trim(); kopfB = werte.B?.trim(); continue; }
-      if (Object.keys(werte).length && (werte.A?.trim() || werte.B?.trim())) daten.push({zeile:nr,name:werte.A ?? '',bewertung:werte.B ?? ''});
+      if (Object.keys(werte).length && (werte.A?.trim() || werte.B?.trim())) {
+        daten.push({zeile:nr,name:werte.A ?? '',bewertung:werte.B ?? ''});
+        if (daten.length > 100000) throw new Error('Maximal 100.000 Bewertungszeilen erlaubt.');
+      }
     }
     if (kopfA !== 'Spielname' || kopfB !== 'Bewertung') throw new Error('Zeile 1 muss exakt „Spielname“ und „Bewertung“ enthalten.');
     return daten;
@@ -131,6 +134,7 @@
     if (!Number.isSafeInteger(Number(jahr)) || Number(jahr) < 1945 || Number(jahr) > 2500) fehler.push('Bewertungsjahr fehlt oder ist ungültig.');
     if (!Array.isArray(zeilen) || zeilen.length === 0) fehler.push('Keine Bewertungen in der Excel-Datei.');
     const spiele = new Map();
+    const namensformen = new Map();
     let gesamt = 0;
     for (const row of zeilen ?? []) {
       const zeile = row.zeile ?? '?';
@@ -138,12 +142,23 @@
       const wert = String(row.bewertung ?? '').trim();
       if (!name || name.length > 180) { fehler.push(`Zeile ${zeile}: Spielname fehlt oder zu lang.`); continue; }
       if (!/^[1-5]$/.test(wert)) { fehler.push(`Zeile ${zeile}: Bewertung muss eine ganze Zahl von 1 bis 5 sein.`); continue; }
+      // Unterschiedliche Schreibweisen nicht unbemerkt als getrennte Spiele zählen.
+      const pruefschluessel = name.toLocaleLowerCase('de-DE').normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss')
+        .replace(/[^a-z0-9]/g,'');
+      const vorherigerName = namensformen.get(pruefschluessel);
+      if (vorherigerName && vorherigerName !== name) {
+        fehler.push(`Zeile ${zeile}: mögliche Doppel-Schreibweise „${name}“ / „${vorherigerName}“. Bitte in Excel vereinheitlichen.`);
+        continue;
+      }
+      namensformen.set(pruefschluessel,name);
       const alt = spiele.get(name) || { name, anzahl:0, summe:0 };
       alt.anzahl += 1; alt.summe += Number(wert); spiele.set(name,alt);
       gesamt += 1;
     }
     if (fehler.length) return { ok:false,fehler:fehler.slice(0,50),weitereFehler:Math.max(fehler.length-50,0) };
     const berechtigt = [...spiele.values()].filter(s=>s.anzahl >= MIND).sort(sort);
+    if (!berechtigt.length) return {ok:false,fehler:['Kein Spiel erreicht mindestens 10 gültige Bewertungen.'],weitereFehler:0};
     let vorher = null;
     const rangliste = berechtigt.map((s,index)=>{
       const rang = vorher && gleiche(vorher.spiel,s) ? vorher.rang : index + 1;

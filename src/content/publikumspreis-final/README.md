@@ -33,3 +33,22 @@ Neue Jahre werden lokal mit `tools/publikumspreis-import.html` aus Excel importi
 Für alte Jahre mit ausschließlich den ersten drei Spielen kann `datenquelle: historischer-top3` verwendet werden, sofern Anzahl und Summe der Bewertungen je Spiel vorliegen. Solche Kurzdatensätze dürfen nicht das aktuelle Ergebnisjahr sein.
 
 **Achtung:** `tests/fixtures/publikumspreis-2025-NUR-TEST-SIMULIERT.json` enthält keine echten Ergebnisse.
+
+## Neuer Direktimport ab Version 2.1 (vor V2-Aktivierung prüfen)
+
+Das lokale Werkzeug `tools/publikumspreis-import.html` wird im Browser vom eigenen Rechner geöffnet.
+Die dazugehörigen Dateien `publikumspreis-import.js` und `publikumspreis-github.js` müssen im selben Verzeichnis liegen.
+
+1. Bewertungsjahr auswählen, Excel-Datei mit **einem** Blatt `Bewertungen` wählen (Spalte A `Spielname`, B `Bewertung`, Zeilen ab 2).
+2. Datei im Browser auswerten. Ungültige Ratings, auffällige Schreibvarianten und fehlende zehn Bewertungen blockieren den Import.
+3. Top 10 und Statistiken in der Vorschau fachlich prüfen.
+4. Für die direkte GitHub-Übernahme einen kurzlebigen **Fine-grained Personal Access Token** verwenden, der ausschließlich `Spielonauten/spielonauten-neuss` und `Contents: Read and write` erhält. Token niemals in die Repo-Dateien oder Chatnachrichten kopieren.
+5. Das Werkzeug prüft `freigaben.json` und eine ggf. vorhandene Jahresdatei. Veröffentlichte Jahre dürfen nicht überschrieben werden. Bei Entwürfen bleiben Cover und redaktionelle Angaben bereits vorhandener gleichnamiger Top-10-Spiele erhalten.
+6. Übernahme ausdrücklich bestätigen. Das Werkzeug legt bzw. aktualisiert auf `main` ausschließlich `src/content/publikumspreis-final/YYYY.json` mit Status `entwurf`.
+7. **Pages CMS** zeigt die neue Datei in der vorhandenen Sammlung „Publikumspreis 2.0 – Ergebnisjahre“ an. Dort können Cover und Beschreibungen gepflegt werden; das Anlegen über „Neu erstellen“ bleibt deaktiviert, weil der Import die vollständigen Auswertungswerte erzeugt.
+
+**Keine automatische Veröffentlichung:** Der Direktimport ändert weder `freigaben.json` noch `src/pages/publikumspreis.astro`. Die Freigabe und V2-Aktivierung erfolgen weiterhin gesondert.
+
+**Sicherheitsgrenzen:** Excel-Einzelbewertungen werden niemals an GitHub gesendet. Ein Token wird vom Werkzeug nur im Arbeitsspeicher gehalten und nach erfolgreichem Commit aus dem Feld gelöscht. Die Datei enthält keine externen Skripte und kein Tracking. Ein erstellter Commit löst trotzdem den gewöhnlichen `main`-Build der derzeit öffentlichen V1 aus.
+
+**Prüfumfang:** `tests/publikumspreis-jahresimport.test.mjs` prüft die Fachregeln, Metadatenübernahme, GitHub-API-Aufrufe, Sperren und Konflikte mit einer simulierten GitHub-Verbindung. Der echte Authentifizierungs- und Browserimport mit einem persönlichen Token muss vor V2-Aktivierung durch den Benutzer abgenommen werden; keine automatisierten Tests führen einen realen Schreibzugriff auf GitHub aus.

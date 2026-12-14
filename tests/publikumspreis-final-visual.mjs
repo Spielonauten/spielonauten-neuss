@@ -76,13 +76,13 @@ try{
      p(`Archiv ${profile.name}: 2025 nur als simulierte Top 3, ohne Cover, aufklappbar`);
    }finally{await context.close();}
  }
- p('AP-Abnahme technisch erfolgreich – PERSÖNLICHE FREIGABE UND ECHTE 2026er 10+-DATEN FEHLEN NOCH');
+ p('AP-Abnahme technisch erfolgreich – PERSÖNLICHE FREIGABE VON RESULTATEN OFFEN; DIE JSON IST AKTUELL, EINZELBEWERTUNGEN NICHT UNABHÄNGIG NACHGERECHNET');
 } finally {
  if(browser) await browser.close();server.kill('SIGTERM');
  writeFileSync(join(out,'pruefbericht.json'),JSON.stringify({art:'Publikumspreis 2.0 neuer Entwurf',
-   basis:process.env.GITHUB_SHA ?? 'lokal',testdaten:'2025 vollständig simuliert; 2026 basiert auf den vollständigen Aggregaten mit 10+-Schwelle, ist aber noch nicht fachlich neu freigegeben',
+   basis:process.env.GITHUB_SHA ?? 'lokal',testdaten:'2025 vollständig simuliert; 2026 basiert auf dem bestätigten 896/284-Aggregatimport; Original-Einzelbewertungen wurden nicht unabhängig nachgerechnet',
    bereitstellung:'Runner-only; kein Deployment',status:'Automatische Prüfungen, persönliche und fachliche Abnahme offen',pass,warnungen:warn,screenshots:shots},null,2));
  writeFileSync(join(out,'BITTE-LESEN.txt'),['NUR LAYOUT-TEST – KEINE ECHTEN FREIGEGEBENEN V2-JAHRESDATEN',
- '2025 ist ausschließlich simuliert.', '2026 erfüllt die neue Mindestgrenze 10, aber die Fachfreigabe steht aus.',
+ '2025 ist ausschließlich simuliert.', '2026 benutzt den aktuellen Import (896 Bewertungen / 284 Spielnamen); Original-Einzelbewertungen sind nicht Teil dieses Tests.',
  'Die öffentliche V1-Seite wurde nicht geändert. Keine öffentliche V2-Testseite.', ...pass,...warn.map(s=>'WARNUNG '+s)].join('\n'));
 }
