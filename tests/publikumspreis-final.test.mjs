@@ -15,15 +15,22 @@ test('Verbindlich: mindestens 10, Skala 1–5', () => {
   assert.equal(MINDESTBEWERTUNGEN,10);
   assert.equal(pruefeJahresdaten(jahr2026).length,0);
   assert.equal(original2026.status,'entwurf');
-  assert.equal(jahr2026.spiele[8].titel,'Die große Reise');
-  assert.equal(jahr2026.spiele[9].titel,'Artengarten');
+  assert.equal(jahr2026.spiele[6].titel,'Die große Reise');
+  assert.equal(jahr2026.spiele[7].titel,'Artengarten');
+  assert.equal(jahr2026.spiele[8].titel,'Toy Battle');
+  assert.equal(jahr2026.spiele[9].titel,'Parks');
+  assert.deepEqual(berechneRangliste(jahr2026.spiele).map(s => s.rang),[1,2,3,4,5,6,7,8,8,10]);
+  assert.deepEqual(jahr2026.statistik, { abgegebeneBewertungen:896, auswertbareBewertungen:896, bewerteteSpiele:284 });
   const falsch=structuredClone(jahr2026); falsch.spiele[0].anzahlBewertungen=9;
   assert.match(pruefeJahresdaten(falsch).join(','),/Mindestgrenze/);
 });
-test('Genau eine Rangliste; Bomb Busters ist Gewinner der reinen Testdaten',()=>{
+test('Genau eine Rangliste; Bomb Busters führt die finale 2026er Datenlieferung an',()=>{
   const m=modell();
   assert.deepEqual(m.jahre.map(x=>x.jahr),[2026]);
   assert.equal(m.aktuellesErgebnis.gewinner[0].titel,'Bomb Busters');
+  assert.equal(m.aktuellesErgebnis.gewinner[0].anzahlBewertungen,15);
+  assert.equal(m.aktuellesErgebnis.gewinner[0].bewertungssumme,71);
+  assert.equal(m.aktuellesErgebnis.gewinner[0].cover,'/bilder/publikumspreis/spiele/BomBBusters.png');
   assert.equal(m.aktuellesErgebnis.top10.length,10);
   assert.equal(m.archivJahre.length,0);
 });

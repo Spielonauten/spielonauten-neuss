@@ -2,18 +2,18 @@
   "schemaVersion": "2.0",
   "jahr": 2026,
   "status": "entwurf",
-  "datenquelle": "aggregierte-freigabedaten",
+  "datenquelle": "einzelbewertungen-import",
   "statistik": {
-    "abgegebeneBewertungen": 888,
-    "auswertbareBewertungen": 887,
-    "bewerteteSpiele": 223
+    "abgegebeneBewertungen": 896,
+    "auswertbareBewertungen": 896,
+    "bewerteteSpiele": 284
   },
   "spiele": [
     {
       "id": "bomb-busters",
       "titel": "Bomb Busters",
-      "anzahlBewertungen": 21,
-      "bewertungssumme": 93,
+      "anzahlBewertungen": 15,
+      "bewertungssumme": 71,
       "cover": "/bilder/publikumspreis/spiele/BomBBusters.png",
       "autor": "Hisashi Hayashi",
       "verlag": "Pegasus Spiele",
@@ -41,9 +41,9 @@
     },
     {
       "id": "got-five",
-      "titel": "Got Five!",
-      "anzahlBewertungen": 17,
-      "bewertungssumme": 72
+      "titel": "Got Five",
+      "anzahlBewertungen": 12,
+      "bewertungssumme": 51
     },
     {
       "id": "jungo",
@@ -52,25 +52,13 @@
       "bewertungssumme": 67
     },
     {
-      "id": "toy-battle",
-      "titel": "Toy Battle",
-      "anzahlBewertungen": 13,
-      "bewertungssumme": 54
-    },
-    {
-      "id": "boss-fighters-qr",
-      "titel": "Boss Fighters QR",
-      "anzahlBewertungen": 15,
-      "bewertungssumme": 62
-    },
-    {
       "id": "rebirth",
       "titel": "Rebirth",
       "anzahlBewertungen": 18,
       "bewertungssumme": 74
     },
     {
-      "id": "die-groe-reise",
+      "id": "die-grosse-reise",
       "titel": "Die große Reise",
       "anzahlBewertungen": 10,
       "bewertungssumme": 41
@@ -80,6 +68,18 @@
       "titel": "Artengarten",
       "anzahlBewertungen": 12,
       "bewertungssumme": 49
+    },
+    {
+      "id": "toy-battle",
+      "titel": "Toy Battle",
+      "anzahlBewertungen": 12,
+      "bewertungssumme": 49
+    },
+    {
+      "id": "parks",
+      "titel": "Parks",
+      "anzahlBewertungen": 13,
+      "bewertungssumme": 53
     }
   ]
 }
