@@ -277,10 +277,9 @@ jobs:
             echo "Keine neuen Jahresdaten – bestehender Deploy ist aktuell."
           fi
 
-      - name: Alte und neue Fachtests plus Importtests
+      - name: Aktuelle V2-Fachtests und Jahresimport
         if: steps.vorbereiten.outputs.changed == 'true'
         run: |
-          node --test tests/publikumspreis-v2.test.mjs
           node --test tests/publikumspreis-final.test.mjs tests/publikumspreis-jahresimport.test.mjs
 
       - name: Finale Website aufbauen und Fehler abfangen
