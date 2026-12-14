@@ -7,6 +7,7 @@ import '../tools/publikumspreis-github.js';
 const I=globalThis.PPImport, G=globalThis.PPTransfer;
 const config={schemaVersion:'2.0',aktuellesBewertungsjahr:2027,umfrageLink:'https://forms.gle/example',veroeffentlichteJahre:[]};
 const original=JSON.parse(readFileSync(new URL('../src/content/publikumspreis-final/2026.json',import.meta.url)));
+original.status='entwurf';
 // Die Testdatei wird vor dem Test im Paket bereitgestellt; keine echten Rohdaten.
 const TOKEN='github_pat_TESTMUSTER_FUER_ISOLIERTEN_TEST';
 const b64=x=>Buffer.from(JSON.stringify(x)).toString('base64');

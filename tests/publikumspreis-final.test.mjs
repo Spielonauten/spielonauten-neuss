@@ -14,7 +14,7 @@ const modell = (dateien=[jahr2026], freigegebene=[2026]) => bereitePublikumsprei
 test('Verbindlich: mindestens 10, Skala 1–5', () => {
   assert.equal(MINDESTBEWERTUNGEN,10);
   assert.equal(pruefeJahresdaten(jahr2026).length,0);
-  assert.equal(original2026.status,'entwurf');
+  assert.equal(original2026.status,'freigegeben');
   assert.equal(jahr2026.spiele[6].titel,'Die große Reise');
   assert.equal(jahr2026.spiele[7].titel,'Artengarten');
   assert.equal(jahr2026.spiele[8].titel,'Toy Battle');
@@ -76,5 +76,5 @@ test('Fehlerhafte Einzelbewertungen verhindern die Übernahme vollständig',()=>
   assert.equal(r.ok,false);
 });
 test('Es werden keine eingebauten Testjahre in die Freigabeliste aufgenommen',()=>{
-  assert.deepEqual(config.veroeffentlichteJahre,[]);
+  assert.ok(config.veroeffentlichteJahre.includes(2026));
 });

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2.0",
   "jahr": 2026,
-  "status": "entwurf",
+  "status": "freigegeben",
   "datenquelle": "einzelbewertungen-import",
   "statistik": {
     "abgegebeneBewertungen": 896,

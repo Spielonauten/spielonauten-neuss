@@ -44,15 +44,6 @@ media:
   - jpeg
   - png
   - webp
-- name: publikumspreismedaillen
-  label: Publikumspreis – Jahresmedaillen
-  input: public/bilder/publikumspreis
-  output: /bilder/publikumspreis
-  extensions:
-  - jpg
-  - jpeg
-  - png
-  - webp
 - name: publikumspreishero
   label: Publikumspreis – Einleitungsfoto
   input: public/bilder/startseite
@@ -62,6 +53,14 @@ media:
   - jpeg
   - png
   - webp
+- name: publikumspreis-json-upload
+  label: Publikumspreis – Jahresdatei hochladen
+  input: src/content/publikumspreis-upload
+  output: /_intern/publikumspreis-upload
+  extensions:
+  - json
+  rename: false
+  maxsize: 250KB
 content:
 - name: veranstaltungen
   label: Veranstaltungsformate
@@ -791,292 +790,8 @@ content:
     required: true
     description: 'Kurzbeschreibung für Google und Social-Media-Vorschauen. Empfehlung: ungefähr 140–160 Zeichen;
       Google kann einen anderen Ausschnitt anzeigen.'
-- name: publikumspreis-einstellungen
-  label: Publikumspreis – Einstellungen
-  type: file
-  path: src/content/publikumspreis/konfiguration.json
-  format: json
-  operations:
-    delete: false
-    rename: false
-  fields:
-  - name: schemaVersion
-    label: Schema-Version (technisch)
-    type: string
-    readonly: true
-  - name: aktuellesBewertungsjahr
-    label: Aktuelles Abstimmungsjahr
-    type: number
-    required: true
-  - name: umfrageLink
-    label: Link zur aktuellen Umfrage (HTTPS)
-    type: string
-    required: true
-    pattern: ^https://.+
-  - name: veroeffentlichteJahre
-    label: Veröffentlichte Ergebnisjahre – nur nach fachlicher Freigabe ändern
-    type: number
-    list: true
-    readonly: true
-    description: Neue Jahre werden erst nach ausdrücklicher Freigabe mit ChatGPT aktiviert.
-  - name: maximaleRanglistenplatzierung
-    label: Letzte veröffentlichte Rangnummer (technisch)
-    type: number
-    readonly: true
-- name: publikumspreis-texte
-  label: Publikumspreis – Seitentexte und FAQ
-  type: file
-  path: src/content/publikumspreis/texte.json
-  format: json
-  operations:
-    delete: false
-    rename: false
-  fields:
-  - name: ueberzeile
-    label: Überzeile in der Einleitung
-    type: string
-  - name: titel
-    label: Hauptüberschrift
-    type: string
-    required: true
-  - name: leitspruch
-    label: Leitspruch
-    type: string
-  - name: heroBild
-    label: Einleitungsfoto
-    type: image
-    options:
-      media: publikumspreishero
-  - name: heroBildAlt
-    label: Einleitungsfoto – Alternativtext
-    type: string
-  - name: abstimmungBild
-    label: Abstimmungsbereich – Foto
-    type: image
-    options:
-      media: publikumspreishero
-  - name: abstimmungBildAlt
-    label: Abstimmungsbereich – Bildbeschreibung
-    type: string
-  - name: einleitung
-    label: Einleitung (Absätze)
-    type: text
-    list: true
-  - name: abstimmungTitel
-    label: Überschrift – Deine Stimme zählt!
-    type: string
-  - name: abstimmungText
-    label: Abstimmungsaufruf
-    type: text
-    description: '{jahr} wird automatisch durch das aktuelle Bewertungsjahr ersetzt.'
-  - name: abstimmungButton
-    label: Button-Beschriftung
-    type: string
-  - name: auszeichnungenTitel
-    label: Überschrift – Unsere beiden Auszeichnungen
-    type: string
-  - name: goldTitel
-    label: Gold – Titel
-    type: string
-  - name: goldErklaerung
-    label: Gold – Erklärungstext
-    type: text
-  - name: silberTitel
-    label: Silber – Titel
-    type: string
-  - name: silberErklaerung
-    label: Silber – Erklärungstext
-    type: text
-  - name: jahresstatistikTitel
-    label: Jahresstatistik – Überschrift
-    type: string
-  - name: bewertungenLabel
-    label: Jahresstatistik – Bewertungen
-    type: string
-  - name: spieleLabel
-    label: Jahresstatistik – Spiele
-    type: string
-  - name: gewinnerTitel
-    label: Überschrift – Preisträger
-    type: string
-  - name: goldGratulation
-    label: Glückwunsch – Gold
-    type: string
-  - name: silberGratulation
-    label: Glückwunsch – Silber
-    type: string
-  - name: ranglistenTitel
-    label: Überschrift – Top 10
-    type: string
-  - name: goldRanglisteTitel
-    label: Gold – Ranglistenüberschrift
-    type: string
-  - name: silberRanglisteTitel
-    label: Silber – Ranglistenüberschrift
-    type: string
-  - name: faqTitel
-    label: FAQ – Überschrift
-    type: string
-  - name: faq
-    label: FAQ (Fragen und Antworten)
-    type: object
-    list:
-      collapsible:
-        collapsed: true
-        summary: '{frage}'
-    fields:
-    - name: frage
-      label: Frage
-      type: string
-    - name: antwort
-      label: Antwort
-      type: text
-  - name: archivTitel
-    label: Archiv – Überschrift (erst ab zwei Jahren sichtbar)
-    type: string
-  - name: archivAuswahl
-    label: Archiv – Jahresauswahl
-    type: string
-  - name: abschlussTitel
-    label: Abschließender Aufruf – Überschrift
-    type: string
-  - name: abschlussText
-    label: Abschließender Aufruf – Text
-    type: text
-- name: publikumspreis-2026
-  label: Publikumspreis – Ergebnisse 2026
-  type: file
-  path: src/content/publikumspreis/2026.json
-  format: json
-  operations:
-    delete: false
-    rename: false
-  fields:
-  - name: schemaVersion
-    label: Schema-Version
-    type: string
-    readonly: true
-  - name: jahr
-    label: Bewertungsjahr 2026
-    type: number
-    readonly: true
-  - name: status
-    label: Fachliche Freigabe
-    type: string
-    readonly: true
-  - name: statistik
-    label: Statistik 2026 (fachlich geprüft)
-    type: object
-    readonly: true
-    fields:
-    - name: abgegebeneBewertungen
-      type: number
-    - name: auswertbareBewertungen
-      type: number
-    - name: bewerteteSpiele
-      type: number
-  - name: methodik
-    label: Bewertungsregeln (technisch geschützt)
-    type: object
-    readonly: true
-    fields:
-    - name: verfahren
-      type: string
-    - name: skalaMin
-      type: number
-    - name: skalaMax
-      type: number
-    - name: mindestbewertungenGold
-      type: number
-    - name: mindestbewertungenSilber
-      type: number
-    - name: goldgewinnerAusSilberAusschliessen
-      type: boolean
-    - name: gleichstand
-      type: string
-    - name: vollstaendigerGleichstand
-      type: string
-  - name: datenumfang
-    label: Beschreibung Datenumfang
-    type: text
-    readonly: true
-  - name: medaillen
-    label: Jahresmedaillen
-    type: object
-    fields:
-    - name: gold
-      label: Goldmedaille 2026
-      type: image
-      options:
-        media: publikumspreismedaillen
-    - name: silber
-      label: Silbermedaille 2026
-      type: image
-      options:
-        media: publikumspreismedaillen
-  - name: spiele
-    label: Spiele 2026 (Cover und Titel pflegen, Bewertungen geschützt)
-    type: object
-    list:
-      collapsible:
-        collapsed: true
-        summary: '{titel}'
-    fields:
-    - name: id
-      label: Eindeutige Spielkennung
-      type: string
-      readonly: true
-    - name: titel
-      label: Spieltitel
-      type: string
-      required: true
-    - name: anzahlBewertungen
-      label: Anzahl Bewertungen (fachlich geprüft)
-      type: number
-      readonly: true
-    - name: bewertungssumme
-      label: Punktesumme (fachlich geprüft)
-      type: number
-      readonly: true
-    - name: cover
-      label: Spielcover (nur für Gewinner und Platz 1–3 sichtbar)
-      type: image
-      options:
-        media: publikumspreiscover
-        extensions:
-        - jpg
-        - jpeg
-        - png
-        - webp
-    - name: autor
-      label: Autorinnen und Autoren
-      type: string
-    - name: verlag
-      label: Verlag
-      type: string
-    - name: erscheinungsjahr
-      label: Erscheinungsjahr (nur gesichert eintragen)
-      type: number
-    - name: spielerMin
-      label: Spieleranzahl mindestens
-      type: number
-    - name: spielerMax
-      label: Spieleranzahl höchstens
-      type: number
-    - name: spieldauerMin
-      label: Dauer mindestens in Minuten
-      type: number
-    - name: spieldauerMax
-      label: Dauer höchstens in Minuten
-      type: number
-    - name: alterMin
-      label: Alter ab
-      type: number
-    - name: beschreibung
-      label: Kurzbeschreibung (nur Siegerporträts)
-      type: text
 - name: publikumspreis-final-texte
-  label: Publikumspreis 2.0 – Texte und FAQ (Entwurf)
+  label: Publikumspreis – Texte und FAQ
   type: file
   path: src/content/publikumspreis-final/texte.json
   format: json
@@ -1146,7 +861,7 @@ content:
           required: true
 
 - name: publikumspreis-final-jahre
-  label: Publikumspreis 2.0 – Ergebnisjahre (aus Excel-Import)
+  label: Publikumspreis – Ergebnisjahre und Spielinfos
   type: collection
   path: src/content/publikumspreis-final
   format: json
@@ -1264,7 +979,7 @@ content:
           type: text
 
 - name: publikumspreis-final-freigaben
-  label: Publikumspreis 2.0 – Abstimmung und Freigaben
+  label: Publikumspreis – Abstimmung und Freigaben
   type: file
   path: src/content/publikumspreis-final/freigaben.json
   format: json
