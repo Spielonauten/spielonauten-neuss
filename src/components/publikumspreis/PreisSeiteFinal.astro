@@ -60,7 +60,15 @@ const aktiverLink = /^https:\/\/[^\s]+$/i.test(modell.abstimmung.link ?? '') ? m
                 s.spieldauerMin && `${s.spieldauerMin}${s.spieldauerMax && s.spieldauerMax !== s.spieldauerMin ? `–${s.spieldauerMax}` : ''} Min.`,
                 s.alterMin && `Ab ${s.alterMin} Jahren`].filter(Boolean).join(' · ')}</p>}
           </div>
-          {s.beschreibung && <p class="pp-final-winner__description">{s.beschreibung}</p>}
+          {s.beschreibung && (
+          <p class="pp-final-winner__description">
+            {s.beschreibung.split(/(\*\*[^*]+\*\*)/g).map((teil: string) =>
+              teil.startsWith('**') && teil.endsWith('**')
+                ? <strong>{teil.slice(2, -2)}</strong>
+                : teil
+            )}
+          </p>
+        )}
         </article>)}
       </div> : <p class="pp-final-note">Die Gewinnerdarstellung wird erst nach der fachlichen Freigabe des neuen Jahresdatensatzes eingeblendet.</p>}
     </div>
