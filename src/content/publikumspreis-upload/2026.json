@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "2.0",
+  "jahr": 2026,
+  "status": "entwurf",
+  "datenquelle": "einzelbewertungen-import",
+  "statistik": {
+    "abgegebeneBewertungen": 896,
+    "auswertbareBewertungen": 896,
+    "bewerteteSpiele": 225
+  },
+  "spiele": [
+    {
+      "id": "bomb-busters",
+      "titel": "Bomb Busters",
+      "anzahlBewertungen": 21,
+      "bewertungssumme": 93
+    },
+    {
+      "id": "moon-colony-bloodbath",
+      "titel": "Moon Colony Bloodbath",
+      "anzahlBewertungen": 20,
+      "bewertungssumme": 87
+    },
+    {
+      "id": "got-five",
+      "titel": "Got Five!",
+      "anzahlBewertungen": 19,
+      "bewertungssumme": 82
+    },
+    {
+      "id": "das-politische-talent",
+      "titel": "Das politische Talent",
+      "anzahlBewertungen": 13,
+      "bewertungssumme": 56
+    },
+    {
+      "id": "jungo",
+      "titel": "Jungo",
+      "anzahlBewertungen": 16,
+      "bewertungssumme": 67
+    },
+    {
+      "id": "toy-battle",
+      "titel": "Toy Battle",
+      "anzahlBewertungen": 13,
+      "bewertungssumme": 54
+    },
+    {
+      "id": "boss-fighters-qr",
+      "titel": "Boss Fighters QR",
+      "anzahlBewertungen": 15,
+      "bewertungssumme": 62
+    },
+    {
+      "id": "rebirth",
+      "titel": "Rebirth",
+      "anzahlBewertungen": 18,
+      "bewertungssumme": 74
+    },
+    {
+      "id": "die-grosse-reise",
+      "titel": "Die große Reise",
+      "anzahlBewertungen": 10,
+      "bewertungssumme": 41
+    },
+    {
+      "id": "artengarten",
+      "titel": "Artengarten",
+      "anzahlBewertungen": 12,
+      "bewertungssumme": 49
+    }
+  ]
+}
