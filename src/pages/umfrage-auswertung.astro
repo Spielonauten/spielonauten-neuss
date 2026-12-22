@@ -1,0 +1,123 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/umfrage.css';
+import { UMFRAGE_API_BASE } from '../config/umfrage.js';
+---
+<Layout title="Umfrage – interne Auswertung" description="Ergebnisübersicht der Spielonauten-Umfrage." robots="noindex, nofollow, noarchive">
+  <section class="band band--white survey-page survey-results" data-results-app data-api-base={UMFRAGE_API_BASE}>
+    <div class="shell">
+      <p class="survey-eyebrow">Interne Ergebnisübersicht</p>
+      <h1>Spielonauten-Umfrage – Auswertung</h1>
+      <p>Nur aggregierte Ergebnisse. Der Zugang erfolgt über deinen privaten Lesezeichen-Link.</p>
+      <form class="survey-filter" id="results-filter">
+        <fieldset>
+          <legend>Zeitraum</legend>
+          <label><input type="radio" name="mode" value="year" /> Berichtsjahr</label>
+          <label><input type="radio" name="mode" value="all" checked /> Alle Bewertungen</label>
+          <label><input type="radio" name="mode" value="custom" /> Eigener Zeitraum</label>
+        </fieldset>
+        <div class="survey-filter-grid">
+          <label>Berichtsjahr
+            <select id="results-year" name="year"></select>
+          </label>
+          <label>Von (einschließlich)
+            <input id="results-from" type="date" name="from" disabled />
+          </label>
+          <label>Bis (einschließlich)
+            <input id="results-to" type="date" name="to" disabled />
+          </label>
+        </div>
+        <button class="button" type="submit">Auswertung anzeigen</button>
+      </form>
+      <p class="survey-status" id="results-state" role="status" aria-live="polite">Noch keine Daten geladen.</p>
+      <div class="survey-results-summary" id="results-summary" hidden>
+        <p id="results-period" class="survey-period"></p>
+        <div class="survey-count"><strong id="results-count">0</strong><span>Bewertungen im gewählten Zeitraum</span></div>
+        {[
+          ['top20','Top 20 – mindestens 1 Bewertung'],
+          ['top10_6','Top 10 – mindestens 6 Bewertungen'],
+          ['top10_10','Top 10 – mindestens 10 Bewertungen']
+        ].map(([key,title]) => (
+          <section class="survey-ranking" aria-label={title}>
+            <h2>{title}</h2>
+            <div class="survey-table-wrap"><table><thead><tr><th scope="col">Platz</th><th scope="col">Spiel</th><th scope="col">Ø Sterne</th><th scope="col">Bewertungen</th></tr></thead><tbody id={`results-${key}`}></tbody></table></div>
+            <p class="survey-empty" id={`empty-${key}`} hidden>In diesem Zeitraum erfüllt noch kein Spiel die Mindestanzahl.</p>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+<script>
+  const app = document.querySelector('[data-results-app]');
+  if (app) {
+    const api = app.dataset.apiBase.replace(/\/$/, '');
+    const form = app.querySelector('#results-filter');
+    const yearSelect = app.querySelector('#results-year');
+    const start = app.querySelector('#results-from');
+    const end = app.querySelector('#results-to');
+    const state = app.querySelector('#results-state');
+    const summary = app.querySelector('#results-summary');
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone:'Europe/Berlin', year:'numeric', month:'2-digit', day:'2-digit' }).formatToParts(new Date()).filter(x => x.type !== 'literal').map(x => [x.type, Number(x.value)]));
+    const firstDecDay = new Date(Date.UTC(parts.year, 11, 1)).getUTCDay();
+    const secondMonday = 8 + ((8 - firstDecDay) % 7);
+    const reportYear = parts.month === 12 && parts.day >= secondMonday ? parts.year + 1 : parts.year;
+    for (let year = Math.max(2027, reportYear); year >= 2027; year--) {
+      const option = new Option(`Berichtsjahr ${year}`, String(year));
+      yearSelect.appendChild(option);
+    }
+    yearSelect.value = String(Math.max(2027, reportYear));
+    function mode() { return new FormData(form).get('mode'); }
+    function updateMode() {
+      yearSelect.disabled = mode() !== 'year';
+      start.disabled = end.disabled = mode() !== 'custom';
+    }
+    form.addEventListener('change', updateMode);
+    function tokenFromFragment() { return new URLSearchParams(location.hash.slice(1)).get('token') || ''; }
+    const format = (n) => Number(n).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    function fillRanking(key, rows) {
+      const body = app.querySelector(`#results-${key}`);
+      body.replaceChildren();
+      app.querySelector(`#empty-${key}`).hidden = rows.length > 0;
+      rows.forEach((item, i) => {
+        const tr = document.createElement('tr');
+        const cells = [String(i+1), item.name, format(item.average), String(item.count)];
+        cells.forEach((value, j) => {
+          const td = document.createElement(j === 1 ? 'th' : 'td');
+          if (j === 1) td.scope = 'row';
+          td.textContent = value;
+          tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+    }
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!api) { state.textContent = 'Die Cloudflare-Verbindung muss noch eingerichtet werden.'; return; }
+      const token = tokenFromFragment();
+      if (!token) { state.textContent = 'Kein Ergebniszugang: Öffne die Seite mit deinem privaten Lesezeichen-Link (#token=...).'; return; }
+      const qs = new URLSearchParams();
+      if (mode() === 'year') qs.set('year', yearSelect.value);
+      if (mode() === 'custom') { if (start.value) qs.set('from', start.value); if (end.value) qs.set('to', end.value); }
+      state.textContent = 'Auswertung wird geladen …';
+      try {
+        const response = await fetch(`${api}/api/results?${qs}`, {
+          headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', referrerPolicy: 'no-referrer'
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Auswertung nicht verfügbar.');
+        app.querySelector('#results-period').textContent = data.scope.label + (data.scope.start_local && data.scope.end_exclusive_local ?
+          ` · ${data.scope.start_local} bis vor ${data.scope.end_exclusive_local}` :
+          data.scope.start_local || data.scope.end_inclusive_local ? ` · ${data.scope.start_local || 'Anfang'} bis ${data.scope.end_inclusive_local || 'heute'}` : '');
+        app.querySelector('#results-count').textContent = Number(data.total_ratings).toLocaleString('de-DE');
+        for (const key of ['top20', 'top10_6', 'top10_10']) fillRanking(key, data[key] || []);
+        summary.hidden = false;
+        state.textContent = '';
+      } catch (error) { state.textContent = error.message || 'Die Daten konnten nicht geladen werden.'; }
+    });
+    updateMode();
+    if (api && tokenFromFragment()) form.requestSubmit();
+    else if (!api) state.textContent = 'Vorschau: Die Cloudflare-Verbindung muss noch eingerichtet werden.';
+    else state.textContent = 'Bitte deinen privaten Ergebnislink mit Zugangsschlüssel verwenden.';
+  }
+</script>
+</Layout>

@@ -1,0 +1,164 @@
+---
+import Layout from '../layouts/Layout.astro';
+import '../styles/umfrage.css';
+import { UMFRAGE_API_BASE } from '../config/umfrage.js';
+---
+<Layout title="Brettspiele bewerten" description="Bewerte das Brettspiel, das du bei den Spielonauten Neuss gespielt hast.">
+  <div class="survey-page" data-survey-app data-api-base={UMFRAGE_API_BASE}>
+    <section class="band band--blue survey-hero">
+      <div class="shell narrow">
+        <p class="survey-eyebrow">Die Spielonauten-Umfrage</p>
+        <h1>Welches Spiel hast du gespielt?</h1>
+        <p>Deine Bewertung hilft uns, die beliebtesten Spiele bei unseren Veranstaltungen zu entdecken. Du darfst jede gespielte Partie erneut bewerten.</p>
+      </div>
+    </section>
+    <section class="band band--white">
+      <div class="shell narrow">
+        <form class="survey-form" id="rating-form" novalidate>
+          <div class="survey-field">
+            <label for="game-query"><strong>1. Name des Spiels</strong><span>Tippe mindestens zwei Buchstaben ein und wähle das passende Spiel aus.</span></label>
+            <input id="game-query" name="game" type="search" inputmode="search" placeholder="z. B. Bomb Busters" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="game-results" required />
+            <div class="survey-selected" id="game-selected" hidden></div>
+            <ul id="game-results" class="survey-suggestions" role="listbox" aria-label="Spielevorschläge" hidden></ul>
+            <p class="survey-help" id="search-state" role="status" aria-live="polite"></p>
+          </div>
+          <fieldset class="survey-field survey-stars">
+            <legend><strong>2. Wie bewertest du das Spielerlebnis?</strong></legend>
+            <p>Wähle die Anzahl der Sterne.</p>
+            <div class="survey-star-options">
+              {[
+                ['1','Nicht mein Fall'],
+                ['2','Ganz okay'],
+                ['3','Hat Spaß gemacht'],
+                ['4','Richtig gut'],
+                ['5','Highlight des Tages']
+              ].map(([value,label]) => (
+                <label class="survey-star-choice"><input type="radio" name="stars" value={value} required />
+                  <span class="survey-star-mark" aria-hidden="true">★</span>
+                  <span class="survey-star-label">{value} – {label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div class="survey-honeypot" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+          <p class="survey-help">Keine Anmeldung nötig. Jede Abgabe zählt als eine Bewertung.</p>
+          <button type="submit" class="button survey-submit">Bewertung absenden</button>
+          <p id="form-state" role="status" aria-live="polite" class="survey-status"></p>
+        </form>
+        <div class="survey-attribution"><span>Spieledaten: BoardGameGeek</span>
+          <a href="https://boardgamegeek.com" target="_blank" rel="noopener noreferrer" aria-label="Powered by BGG – BoardGameGeek öffnen">
+            <img src="/bilder/umfrage/powered-by-bgg.png" alt="Powered by BGG" width="180" height="50" />
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+<script>
+  const app = document.querySelector('[data-survey-app]');
+  if (app) {
+    const api = app.dataset.apiBase.replace(/\/$/, '');
+    const input = app.querySelector('#game-query');
+    const suggestions = app.querySelector('#game-results');
+    const searchState = app.querySelector('#search-state');
+    const selectedState = app.querySelector('#game-selected');
+    const form = app.querySelector('#rating-form');
+    const formState = app.querySelector('#form-state');
+    const submit = form.querySelector('button[type="submit"]');
+    let selected = null;
+    let timer = 0;
+    let controller = null;
+    let submissionId = crypto.randomUUID();
+    function closeSuggestions() { suggestions.hidden = true; input.setAttribute('aria-expanded', 'false'); }
+    function displayResults(items) {
+      suggestions.replaceChildren();
+      items.forEach(item => {
+        const li = document.createElement('li');
+        li.setAttribute('role', 'option');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = item.title + (item.year ? ` (${item.year})` : '');
+        button.addEventListener('click', () => {
+          selected = item;
+          input.value = item.title;
+          selectedState.textContent = `Ausgewählt: ${item.title}`;
+          selectedState.hidden = false;
+          searchState.textContent = '';
+          closeSuggestions();
+          input.focus();
+        });
+        li.appendChild(button);
+        suggestions.appendChild(li);
+      });
+      suggestions.hidden = items.length === 0;
+      input.setAttribute('aria-expanded', String(items.length > 0));
+      if (!items.length) searchState.textContent = 'Keine passenden Spiele gefunden.';
+    }
+    async function search(query) {
+      if (controller) controller.abort();
+      controller = new AbortController();
+      searchState.textContent = 'Suche läuft …';
+      try {
+        const response = await fetch(`${api}/api/search?q=${encodeURIComponent(query)}`, { signal: controller.signal });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Suche fehlgeschlagen');
+        if (input.value.trim() === query && !selected) {
+          searchState.textContent = '';
+          displayResults(data.games || []);
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') searchState.textContent = error.message || 'Die Spielesuche ist derzeit nicht erreichbar.';
+      }
+    }
+    input.addEventListener('input', () => {
+      selected = null;
+      selectedState.hidden = true;
+      clearTimeout(timer);
+      if (controller) controller.abort();
+      closeSuggestions();
+      suggestions.replaceChildren();
+      const query = input.value.trim();
+      if (query.length < 2) { searchState.textContent = 'Bitte mindestens zwei Buchstaben eingeben.'; return; }
+      if (!api) { searchState.textContent = 'Die Umfrage ist technisch noch nicht freigeschaltet.'; return; }
+      timer = setTimeout(() => search(query), 350);
+    });
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeSuggestions();
+      if (event.key === 'ArrowDown' && !suggestions.hidden) {
+        const first = suggestions.querySelector('button');
+        if (first) { event.preventDefault(); first.focus(); }
+      }
+    });
+    suggestions.addEventListener('keydown', (event) => {
+      const buttons = [...suggestions.querySelectorAll('button')];
+      const idx = buttons.indexOf(document.activeElement);
+      if (event.key === 'ArrowDown') { event.preventDefault(); buttons[Math.min(idx+1,buttons.length-1)]?.focus(); }
+      if (event.key === 'ArrowUp') { event.preventDefault(); if (idx<=0) input.focus(); else buttons[idx-1]?.focus(); }
+      if (event.key === 'Escape') { closeSuggestions(); input.focus(); }
+    });
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!api) { formState.textContent = 'Die Umfrage ist noch nicht freigeschaltet.'; return; }
+      if (!selected) { formState.textContent = 'Bitte ein Spiel aus der Vorschlagsliste auswählen.'; input.focus(); return; }
+      const stars = Number(new FormData(form).get('stars'));
+      if (!stars) { formState.textContent = 'Bitte eine Sternebewertung auswählen.'; form.querySelector('input[name="stars"]').focus(); return; }
+      submit.disabled = true;
+      formState.textContent = 'Bewertung wird gespeichert …';
+      try {
+        const response = await fetch(`${api}/api/ratings`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bgg_id: selected.bgg_id, stars, submission_id: submissionId, website: form.elements.website.value })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Bewertung konnte nicht gespeichert werden.');
+        form.reset(); selected = null; submissionId = crypto.randomUUID();
+        selectedState.hidden = true; closeSuggestions(); suggestions.replaceChildren();
+        searchState.textContent = '';
+        formState.textContent = 'Danke! Deine Bewertung wurde gespeichert. Du kannst direkt eine weitere Partie bewerten.';
+        input.focus();
+      } catch (error) { formState.textContent = error.message || 'Bitte später erneut versuchen.'; }
+      finally { submit.disabled = false; }
+    });
+    if (!api) formState.textContent = 'Vorschau: Die Cloudflare-Verbindung muss noch eingerichtet werden.';
+  }
+</script>
+</Layout>
